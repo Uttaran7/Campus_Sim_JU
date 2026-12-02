@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>যাদবপুর বিশ্ববিদ্যালয় · Jadavpur University</title>
+  <link rel="icon" type="image/png" href="/assets/ju-logo.png" />
+  <style>
+    :root {
+      --bg-warm: #1c2224;
+      --ink: #faf5e8;
+      --ink-muted: rgba(250, 245, 232, 0.72);
+      --accent: #e79c4b;
+      --panel: rgba(22, 27, 28, 0.74);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-warm);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    #app-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #loading-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(165deg, #1b2427 0%, #2b322e 55%, #4a2a23 100%);
+      transition: opacity 0.45s ease;
+    }
+    #loading-curtain.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .load-crest {
+      width: 78px;
+      height: 78px;
+      padding: 5px;
+      border-radius: 50%;
+      background: #faf5e8;
+      object-fit: contain;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
+    }
+    .load-title {
+      font-size: clamp(20px, 3vw, 30px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-align: center;
+      margin: 0 0 8px;
+    }
+    .load-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin: 0 0 22px;
+      text-align: center;
+    }
+    .bar-track {
+      width: min(360px, 82vw);
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    #load-bar-fill {
+      width: 4%;
+      height: 100%;
+      background: linear-gradient(90deg, #9e4733, #f2b863);
+      transition: width 0.18s ease-out;
+    }
+    #load-status {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      text-align: center;
+      min-height: 18px;
+    }
+    #load-slow {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--accent);
+      display: none;
+      text-align: center;
+    }
+    #load-error {
+      margin-top: 16px;
+      max-width: 440px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(155, 44, 34, 0.28);
+      border: 1px solid rgba(255, 130, 112, 0.45);
+      color: #ffdcd6;
+      font-size: 13px;
+      line-height: 1.45;
+      display: none;
+      text-align: center;
+    }
+    #context-lost {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: rgba(20, 25, 28, 0.92);
+      padding: 24px;
+      text-align: center;
+    }
+    #context-lost.visible { display: flex; }
+    #context-lost button {
+      border: 0;
+      padding: 10px 18px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #1c1915;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+    #hud-top-left {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 13px;
+      border-radius: 12px;
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      max-width: min(380px, 64vw);
+    }
+    .hud-crest {
+      width: 34px;
+      height: 34px;
+      padding: 2px;
+      border-radius: 50%;
+      background: #faf5e8;
+      object-fit: contain;
+      flex: none;
+    }
+    #hud-place {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    #hud-coords {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    #hud-top-right {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      right: max(12px, env(safe-area-inset-right));
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 13px;
+      border-radius: 12px;
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 12px;
+    }
+    #tod-label {
+      font-weight: 600;
+      min-width: 58px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    #tod-slider {
+      width: clamp(84px, 14vw, 130px);
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    #hud-hint {
+      position: absolute;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: max(168px, calc(env(safe-area-inset-left) + 156px));
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: var(--panel);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    #weather-btn, #audio-btn, #avatar-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+    #weather-btn:hover, #audio-btn:hover, #avatar-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    #weather-btn.monsoon {
+      background: rgba(74, 114, 168, 0.45);
+      border-color: rgba(148, 198, 255, 0.65);
+      color: #e6f2ff;
+    }
+    #audio-btn.muted { opacity: 0.65; }
+
+    /* Title screen */
+    body.title-active #hud,
+    body.title-active #touch-controls,
+    body.customizer-open #touch-controls {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    body.customizer-open #action-pill,
+    body.customizer-open #hud-hint,
+    body.customizer-open #minimap-wrap {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #title-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 42%, rgba(28, 22, 18, 0.30) 0%, rgba(16, 13, 11, 0.72) 100%);
+      backdrop-filter: blur(2.5px);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #title-screen.hidden,
+    #title-screen.temp-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #title-screen.temp-hidden {
+      transition: opacity 0.12s ease, visibility 0.12s ease;
+    }
+    .title-card {
+      max-width: 540px;
+      width: 100%;
+      padding: 26px 28px 22px;
+      border-radius: 20px;
+      background: rgba(24, 19, 16, 0.78);
+      border: 1px solid rgba(231, 156, 75, 0.42);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+      text-align: center;
+    }
+    .title-crest {
+      width: 68px;
+      height: 68px;
+      padding: 4px;
+      border-radius: 50%;
+      background: #faf5e8;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }
+    .title-bn {
+      margin: 0;
+      font-family: "Noto Serif Bengali", "Kohinoor Bangla", "Bangla Sangam MN", Georgia, serif;
+      font-size: clamp(22px, 3.4vw, 29px);
+      font-weight: 700;
+      color: #fbf3e4;
+      letter-spacing: 0.01em;
+    }
+    .title-en {
+      margin: 4px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .lyrics-box {
+      margin: 16px auto 20px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: rgba(250, 240, 220, 0.07);
+      border-left: 3px solid var(--accent);
+      border-right: 3px solid var(--accent);
+    }
+    .lyrics-line {
+      margin: 2px 0;
+      font-family: "Noto Serif Bengali", "Kohinoor Bangla", "Bangla Sangam MN", Georgia, serif;
+      font-size: clamp(16px, 2.5vw, 19px);
+      line-height: 1.55;
+      color: #f6ead6;
+    }
+    .lyrics-gap {
+      height: 9px;
+    }
+    .title-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn-primary {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 24px;
+      background: linear-gradient(135deg, #9f3326, #c6502f);
+      color: #fff9ef;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(159, 51, 38, 0.4);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid rgba(250, 245, 232, 0.34);
+      border-radius: 999px;
+      padding: 11px 20px;
+      background: rgba(255, 255, 255, 0.09);
+      color: #faf5e8;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.18); }
+    .title-foot {
+      margin-top: 14px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Character customizer drawer */
+    #customizer-panel {
+      position: fixed;
+      top: max(68px, calc(env(safe-area-inset-top) + 56px));
+      right: max(16px, env(safe-area-inset-right));
+      width: min(338px, calc(100vw - 24px));
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(22, 18, 15, 0.92);
+      border: 1px solid rgba(231, 156, 75, 0.45);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+      z-index: 32;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(18px);
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+    }
+    #customizer-panel.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+    .cust-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .cust-head h3 {
+      margin: 0;
+      font-size: 15px;
+      color: #fbf3e4;
+    }
+    .cust-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin: 0 0 10px;
+    }
+    .cust-row {
+      margin-bottom: 11px;
+    }
+    .cust-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+    .cust-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .cust-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+    }
+    .cust-swatch.active {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px var(--accent);
+      transform: scale(1.1);
+    }
+    .cust-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cust-pill {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 5px 11px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #f4eee4;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cust-pill.active {
+      background: rgba(231, 156, 75, 0.25);
+      border-color: var(--accent);
+    }
+    .cust-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    @media (max-width: 760px) {
+      #customizer-panel {
+        top: auto;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-height: 48vh;
+        transform: translateY(16px);
+      }
+      #customizer-panel.open { transform: translateY(0); }
+    }
+
+    #place-banner {
+      position: absolute;
+      top: max(16px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translate(-50%, -18px);
+      opacity: 0;
+      pointer-events: none;
+      text-align: center;
+      padding: 9px 20px;
+      border-radius: 999px;
+      background: rgba(24, 21, 18, 0.84);
+      border: 1px solid rgba(224, 159, 62, 0.45);
+      backdrop-filter: blur(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    #place-banner.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    #place-banner-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #f6efe2;
+      letter-spacing: 0.03em;
+    }
+    #place-banner-sub {
+      font-size: 11px;
+      color: #d9ccb9;
+      margin-top: 2px;
+    }
+
+    #action-pill {
+      position: absolute;
+      bottom: max(54px, calc(env(safe-area-inset-bottom) + 46px));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(24, 21, 18, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f4eee4;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      backdrop-filter: blur(6px);
+    }
+    #action-pill.adda-ready {
+      border-color: rgba(224, 159, 62, 0.8);
+      background: rgba(98, 32, 22, 0.88);
+    }
+    #action-pill.pet-ready {
+      border-color: rgba(255, 165, 120, 0.85);
+      background: rgba(45, 58, 42, 0.90);
+    }
+    #pet-toast {
+      position: absolute;
+      bottom: max(96px, calc(env(safe-area-inset-bottom) + 88px));
+      left: 50%;
+      transform: translate(-50%, 8px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 8px 16px;
+      border-radius: 12px;
+      background: rgba(26, 22, 18, 0.92);
+      border: 1px solid rgba(255, 198, 108, 0.65);
+      color: #fbf3e4;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      max-width: min(440px, calc(100vw - 32px));
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #pet-toast.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    #minimap-wrap {
+      position: absolute;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: max(12px, env(safe-area-inset-left));
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    #minimap-canvas {
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(250, 245, 232, 0.9);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+      background: #dde3cf;
+    }
+    #minimap-cap {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--panel);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    #adda-panel {
+      position: absolute;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translate(-50%, 16px);
+      width: min(560px, calc(100vw - 28px));
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(22, 19, 16, 0.96);
+      border: 1px solid rgba(224, 159, 62, 0.45);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 12;
+    }
+    body.adda-open #action-pill,
+    body.adda-open #hud-hint {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #adda-panel.open {
+      pointer-events: auto;
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .adda-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    #adda-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    #adda-leave-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    #adda-speaker {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f9efe0;
+      margin-bottom: 4px;
+    }
+    #adda-line {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #dfd5c5;
+      margin-bottom: 10px;
+    }
+    #adda-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .adda-choice-btn {
+      appearance: none;
+      text-align: left;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: #f4eee4;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .adda-choice-btn:hover {
+      background: rgba(224, 159, 62, 0.22);
+      border-color: rgba(224, 159, 62, 0.7);
+    }
+    .adda-finish-btn {
+      background: rgba(164, 48, 36, 0.45);
+      border-color: rgba(224, 159, 62, 0.6);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    #fullmap-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 14, 12, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+      padding: 18px;
+    }
+    #fullmap-modal.open { display: flex; }
+    .fullmap-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: #1f1b17;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 12px;
+      max-width: 92vw;
+      max-height: 92vh;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .fullmap-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 12px;
+    }
+    .fullmap-bar h3 {
+      margin: 0;
+      font-size: 14px;
+      color: #f6efe2;
+    }
+    #fullmap-close-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    #fullmap-canvas {
+      max-width: min(86vw, 680px);
+      max-height: 78vh;
+      border-radius: 8px;
+      background: #d4dcc6;
+    }
+
+    #touch-controls {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      z-index: 8;
+    }
+    #touch-stick-zone {
+      position: absolute;
+      left: max(18px, env(safe-area-inset-left));
+      bottom: max(168px, calc(env(safe-area-inset-bottom) + 160px));
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      background: rgba(24, 21, 18, 0.36);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      pointer-events: auto;
+      touch-action: none;
+    }
+    #touch-stick-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(250, 245, 232, 0.85);
+      transform: translate(-50%, -50%);
+    }
+    .touch-btns {
+      position: absolute;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(48px, calc(env(safe-area-inset-bottom) + 42px));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    .touch-btn {
+      min-width: 72px;
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(24, 21, 18, 0.72);
+      color: #f7f1e5;
+      font-size: 13px;
+      font-weight: 700;
+      touch-action: manipulation;
+    }
+    @media (max-width: 760px) {
+      #hud-hint { display: none; }
+      #minimap-canvas { width: 104px; height: 104px; }
+      #action-pill { font-size: 11px; bottom: max(14px, env(safe-area-inset-bottom)); }
+    }
+
+    #osm-credit {
+      position: absolute;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      right: max(12px, env(safe-area-inset-right));
+      pointer-events: auto;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--panel);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    #osm-credit a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+    #osm-credit a:hover { text-decoration: underline; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/addons/": "/node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="app-canvas"></canvas>
+
+  <div id="loading-curtain">
+    <img src="/assets/ju-logo.png" class="load-crest" alt="Jadavpur University Logo" />
+    <h1 class="load-title">যাদবপুর বিশ্ববিদ্যালয় · JADAVPUR UNIVERSITY</h1>
+    <p class="load-sub">Main Campus · Unofficial 3D Campus Experience</p>
+    <div class="bar-track"><div id="load-bar-fill"></div></div>
+    <div id="load-status">Initializing campus renderer...</div>
+    <div id="load-slow">Still building campus geometry — thanks for waiting!</div>
+    <div id="load-error"></div>
+  </div>
+
+  <div id="context-lost">
+    <h2>Graphics Context Lost</h2>
+    <p>The browser paused WebGL memory. Tap below to reload on Low preset.</p>
+    <button id="reload-low-btn" type="button">Reload Campus</button>
+  </div>
+
+  <div id="hud">
+    <div id="hud-top-left">
+      <img src="/assets/ju-logo.png" class="hud-crest" alt="JU Logo" />
+      <div>
+        <div id="hud-place">Aurobindo Bhavan</div>
+        <div id="hud-coords">x: 0.0m, z: 0.0m</div>
+      </div>
+    </div>
+
+    <div id="hud-top-right" title="Time of Day & Weather (Kolkata)">
+      <span style="opacity:0.75">Sun</span>
+      <input id="tod-slider" type="range" min="5.5" max="22" step="0.05" value="16" />
+      <span id="tod-label">4:00 PM</span>
+      <button id="weather-btn" type="button" title="Toggle Kalbaishakhi Monsoon [V]">Sunny</button>
+      <button id="avatar-btn" type="button" title="Customize Student [C]">Avatar</button>
+      <button id="audio-btn" type="button">Sound: On</button>
+    </div>
+
+    <div id="place-banner">
+      <div id="place-banner-title">Main Playground</div>
+      <div id="place-banner-sub">Jadavpur University Main Campus</div>
+    </div>
+
+    <div id="minimap-wrap" title="Click or press M for Full Campus Map">
+      <canvas id="minimap-canvas" width="136" height="136"></canvas>
+      <div id="minimap-cap">M · Campus Map</div>
+    </div>
+
+    <div id="pet-toast" aria-live="polite"></div>
+    <div id="action-pill">E · Ride Bicycle · M Map · Shift Sprint</div>
+
+    <div id="hud-hint">Drag/DblClick look · WASD move · E Bike/Adda/Cha/Pet/OAT · F Sip/Treat · Q Toss · V Monsoon · R Reset</div>
+    <div id="osm-credit">
+      Unofficial · &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>
+    </div>
+
+    <div id="adda-panel" role="dialog" aria-label="Green Zone Adda">
+      <div class="adda-head">
+        <span id="adda-title">Green Zone Adda</span>
+        <button id="adda-leave-btn" type="button">Leave [Esc]</button>
+      </div>
+      <div id="adda-speaker">Speaker</div>
+      <div id="adda-line">Dialogue</div>
+      <div id="adda-choices"></div>
+    </div>
+  </div>
+
+  <div id="touch-controls">
+    <div id="touch-stick-zone"><div id="touch-stick-knob"></div></div>
+    <div class="touch-btns">
+      <button id="touch-drop-btn" class="touch-btn" type="button" style="display:none;">Toss</button>
+      <button id="touch-treat-btn" class="touch-btn" type="button" style="display:none;">Treat</button>
+      <button id="touch-interact-btn" class="touch-btn" type="button">Adda / E</button>
+      <button id="touch-bike-btn" class="touch-btn" type="button">Bike / Bell</button>
+      <button id="touch-sprint-btn" class="touch-btn" type="button">Sprint</button>
+    </div>
+  </div>
+
+  <div id="title-screen" role="dialog" aria-label="Jadavpur University Title Screen">
+    <div class="title-card">
+      <img src="/assets/ju-logo.png" class="title-crest" alt="Jadavpur University Emblem" />
+      <h1 class="title-bn">যাদবপুর বিশ্ববিদ্যালয়</h1>
+      <p class="title-en">Jadavpur University · Main Campus Simulator</p>
+
+      <div class="lyrics-box">
+        <p class="lyrics-line">জানি এখানেই</p>
+        <p class="lyrics-line">এই যাদবপুরের গায়ে</p>
+        <p class="lyrics-line">কত বয়স মিশে যায়</p>
+        <div class="lyrics-gap"></div>
+        <p class="lyrics-line">তোমার বিদেশ জুড়ে নাম</p>
+        <p class="lyrics-line">কলকাতার অভিমান</p>
+      </div>
+
+      <div class="title-actions">
+        <button id="title-explore-btn" class="btn-primary" type="button">Explore Campus</button>
+        <button id="title-customize-btn" class="btn-secondary" type="button">Customize Student</button>
+      </div>
+      <div class="title-foot">Spawn at Aurobindo Bhavan · Desktop &amp; Mobile · Unofficial Campus Project</div>
+    </div>
+  </div>
+
+  <div id="customizer-panel" role="dialog" aria-label="Customize Student Avatar">
+    <div class="cust-head">
+      <h3>Student Look</h3>
+    </div>
+    <p class="cust-sub">Drag on campus to rotate preview · saved automatically</p>
+    <div id="customizer-controls"></div>
+    <div class="cust-footer">
+      <button id="customizer-rand-btn" class="btn-secondary" type="button" style="padding:8px 14px; font-size:12px;">Randomize</button>
+      <button id="customizer-done-btn" class="btn-primary" type="button" style="padding:8px 18px; font-size:12px;">Done [Esc]</button>
+    </div>
+  </div>
+
+  <div id="fullmap-modal" role="dialog" aria-label="Full Jadavpur Campus Map">
+    <div class="fullmap-card">
+      <div class="fullmap-bar">
+        <h3>Jadavpur University — Main Campus Map</h3>
+        <button id="fullmap-close-btn" type="button">Close [M / Esc]</button>
+      </div>
+      <canvas id="fullmap-canvas" width="760" height="1020"></canvas>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "campusId": "main",
+  "version": 1,
+  "totalCompressedBytes": 15776,
+  "files": {
+    "world": {
+      "file": "world.json.gz",
+      "bytes": 15120,
+      "rawBytes": 42957,
+      "sha256": "7f2176bf96f88a08"
+    },
+    "height": {
+      "file": "height.bin.gz",
+      "bytes": 656,
+      "rawBytes": 276748,
+      "sha256": "8e2365623bac5740"
+    }
+  }
+}

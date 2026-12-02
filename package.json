@@ -1,0 +1,16 @@
+{
+  "name": "jadavpur-campus-world",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Walkable 1:1 3D browser world of Jadavpur University (Main Campus, Kolkata)",
+  "scripts": {
+    "dev": "node tools/dev_server.mjs",
+    "build": "node tools/build_dist.mjs",
+    "fetch-osm": "python3 tools/fetch_osm.py",
+    "bake": "python3 tools/build_world.py && python3 tools/build_terrain.py && python3 tools/pack.py && python3 tools/verify_pack.py"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

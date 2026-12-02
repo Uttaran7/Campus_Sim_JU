@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>JU Main Campus Blueprint</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0c1928; color: #f8fafc; font-family: -apple-system, sans-serif; }
+    #wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; cursor: grab; }
+    #wrap:active { cursor: grabbing; }
+    #stage { transform-origin: center center; transition: transform 0.04s linear; }
+    #stage svg { max-width: 96vw; max-height: 96vh; display: block; }
+    #tip { position: fixed; top: 12px; left: 12px; background: rgba(15, 23, 42, 0.92); border: 1px solid #38bdf8; border-radius: 8px; padding: 8px 12px; font-size: 13px; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div id="tip">Scroll to zoom · Drag to pan · Hover any building to inspect OSM ID & coords</div>
+  <div id="wrap"><div id="stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1740 1980" width="1740" height="1980">
+
+  <defs>
+    <style>
+      .title { font: 700 28px "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #f8fafc; letter-spacing: 0.06em; }
+      .sub { font: 500 15px "SF Mono", Menlo, monospace; fill: #93c5fd; }
+      .grid-lbl { font: 500 12px "SF Mono", Menlo, monospace; fill: #47688a; }
+      .bldg-lbl { font: 600 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #cbd5e1; text-anchor: middle; }
+      .gate-lbl { font: 700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #fecaca; }
+      .pin-num { font: 800 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+      .call-title { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #fef3c7; }
+      .call-sub { font: 500 11px "SF Mono", Menlo, monospace; fill: #cbd5e1; }
+      .leg-h { font: 700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #f8fafc; letter-spacing: 0.04em; }
+      .leg-t { font: 500 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #e2e8f0; }
+      .leg-m { font: 500 11.5px "SF Mono", Menlo, monospace; fill: #94a3b8; }
+    </style>
+  </defs>
+
+  <rect width="1740" height="1980" fill="#0c1928" />
+  <line x1="135.0" y1="110" x2="135.0" y2="1920" stroke="#162d45" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="139.0" y="1938" class="grid-lbl">-400m E</text>
+  <line x1="320.0" y1="110" x2="320.0" y2="1920" stroke="#162d45" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="324.0" y="1938" class="grid-lbl">-300m E</text>
+  <line x1="505.0" y1="110" x2="505.0" y2="1920" stroke="#162d45" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="509.0" y="1938" class="grid-lbl">-200m E</text>
+  <line x1="690.0" y1="110" x2="690.0" y2="1920" stroke="#162d45" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="694.0" y="1938" class="grid-lbl">-100m E</text>
+  <line x1="875.0" y1="110" x2="875.0" y2="1920" stroke="#162d45" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="879.0" y="1938" class="grid-lbl">+0m E</text>
+  <line x1="1060.0" y1="110" x2="1060.0" y2="1920" stroke="#162d45" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="1064.0" y="1938" class="grid-lbl">+100m E</text>
+  <line x1="1245.0" y1="110" x2="1245.0" y2="1920" stroke="#162d45" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="1249.0" y="1938" class="grid-lbl">+200m E</text>
+  <line x1="30" y1="125.0" x2="1280" y2="125.0" stroke="#162d45" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="34" y="120.0" class="grid-lbl">+700m N</text>
+  <line x1="30" y1="310.0" x2="1280" y2="310.0" stroke="#162d45" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="34" y="305.0" class="grid-lbl">+600m N</text>
+  <line x1="30" y1="495.0" x2="1280" y2="495.0" stroke="#162d45" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="34" y="490.0" class="grid-lbl">+500m N</text>
+  <line x1="30" y1="680.0" x2="1280" y2="680.0" stroke="#162d45" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="34" y="675.0" class="grid-lbl">+400m N</text>
+  <line x1="30" y1="865.0" x2="1280" y2="865.0" stroke="#162d45" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="34" y="860.0" class="grid-lbl">+300m N</text>
+  <line x1="30" y1="1050.0" x2="1280" y2="1050.0" stroke="#162d45" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="34" y="1045.0" class="grid-lbl">+200m N</text>
+  <line x1="30" y1="1235.0" x2="1280" y2="1235.0" stroke="#162d45" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="34" y="1230.0" class="grid-lbl">+100m N</text>
+  <line x1="30" y1="1420.0" x2="1280" y2="1420.0" stroke="#162d45" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="34" y="1415.0" class="grid-lbl">+0m N</text>
+  <line x1="30" y1="1605.0" x2="1280" y2="1605.0" stroke="#162d45" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="34" y="1600.0" class="grid-lbl">-100m N</text>
+  <line x1="30" y1="1790.0" x2="1280" y2="1790.0" stroke="#162d45" stroke-width="1" stroke-dasharray="4 4" />
+  <text x="34" y="1785.0" class="grid-lbl">-200m N</text>
+  <polygon points="773.5,264.1 806.7,410.6 849.0,551.5 940.4,871.4 1006.1,1068.9 1116.9,1358.5 1160.3,1496.4 1112.2,1631.6 1091.3,1635.7 930.5,1690.4 697.4,1775.2 705.5,1803.5 628.4,1832.9 600.9,1734.0 572.4,1582.6 550.7,1490.5 548.9,1428.3 413.1,1096.6 447.1,1084.7 454.5,1102.7 482.0,1091.8 472.6,1070.9 490.3,1064.2 489.0,1060.2 542.1,1040.8 500.1,941.1 400.2,980.6 388.0,951.2 352.6,966.1 302.2,869.4 406.7,823.5 366.4,736.4 259.1,784.7 251.1,768.6 447.0,680.6 374.6,532.6 507.5,472.0 397.4,222.8 476.2,192.6 752.9,139.3" fill="#12273d" stroke="#38bdf8" stroke-width="3" />
+  <polygon points="691.3,801.4 840.3,745.7 869.9,738.6 876.6,751.2 865.7,768.8 806.1,797.9 751.0,818.7 650.9,865.2 634.7,838.9" fill="#145369" stroke="#38bdf8" stroke-width="2" />
+  <polygon points="524.5,884.5 537.4,893.6 546.7,914.1 531.1,928.6 407.2,974.0 392.1,938.7" fill="#145369" stroke="#38bdf8" stroke-width="2" />
+  <polygon points="562.2,1159.8 571.9,1153.7 614.3,1159.3 625.5,1168.9 626.5,1190.2 614.1,1200.2 556.1,1187.2" fill="#145369" stroke="#38bdf8" stroke-width="2" />
+  <polygon points="961.8,1009.2 1001.5,1086.2 1049.1,1205.9 1063.3,1258.1 995.5,1286.0 948.4,1162.7 904.6,1029.5" fill="#145369" stroke="#38bdf8" stroke-width="2" />
+  <polygon points="793.3,1309.7 776.0,1259.7 804.5,1248.9 824.0,1298.7" fill="#174234" stroke="#34d399" stroke-width="2" />
+  <polygon points="763.1,1321.4 744.4,1271.3 768.2,1262.6 788.7,1312.3" fill="#174234" stroke="#34d399" stroke-width="2" />
+  <polygon points="729.6,1351.4 943.4,1276.9 1018.9,1485.7 809.6,1564.7" fill="#174234" stroke="#34d399" stroke-width="2" />
+  <polyline points="390.5,195.6 590.9,152.3 739.9,133.1 824.1,109.3 914.9,88.3 1082.5,54.8 1112.2,51.6 1229.6,72.0" fill="none" stroke="#475569" stroke-width="12.0" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="701.1,120.5 591.9,139.6 455.5,160.0 375.8,177.6" fill="none" stroke="#475569" stroke-width="7.3" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="334.7,933.2 309.7,952.1 297.3,953.4 281.5,950.0 260.6,940.3 229.2,929.9 126.1,905.5 77.8,902.2 30.3,896.5 -106.9,912.3 -162.2,916.7 -171.7,921.4 -175.8,933.7 -184.4,978.8 -191.9,1083.0 -188.5,1097.5 -167.6,1119.2 -165.8,1156.2 -166.6,1179.1 -172.5,1241.6 -185.8,1316.1 -191.2,1362.8 -201.1,1407.9 -210.0,1416.8 -228.3,1427.0 -252.8,1433.0 -279.4,1433.5 -355.9,1422.9 -371.7,1426.5 -413.3,1485.7 -426.4,1495.3" fill="none" stroke="#475569" stroke-width="9.6" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="456.0,1524.3 548.9,1527.8 564.6,1525.1" fill="none" stroke="#475569" stroke-width="7.3" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="568.1,1629.5 546.8,1631.3 433.1,1602.9 402.3,1725.4" fill="none" stroke="#475569" stroke-width="7.3" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="46.2,303.2 98.2,420.4 145.3,538.3 227.9,721.8 374.7,1009.0 413.1,1096.6 497.9,1303.6 513.2,1350.7 541.8,1427.7 557.1,1483.7 601.0,1733.4 614.0,1780.3 634.7,1834.5 723.2,2048.4 748.2,2114.3 781.9,2221.6 814.3,2337.7 853.1,2452.0 894.3,2586.6" fill="none" stroke="#475569" stroke-width="14.7" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="634.7,1834.5 943.1,1718.2 1013.8,1693.3" fill="none" stroke="#475569" stroke-width="7.3" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="1075.0,1675.6 1083.8,1670.8 1103.9,1655.1 1111.1,1644.4 1159.6,1506.5 1164.8,1498.1 1183.0,1484.0" fill="none" stroke="#475569" stroke-width="7.3" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="729.3,2115.9 685.4,2003.3 602.0,1799.8 591.8,1767.6 584.4,1735.7 568.1,1629.5 541.8,1492.6 524.4,1427.0 507.3,1379.6 322.6,943.7 234.2,778.5 126.9,562.7 59.0,388.9 29.7,324.2" fill="none" stroke="#475569" stroke-width="14.7" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="1013.8,1693.3 1075.0,1675.6" fill="none" stroke="#475569" stroke-width="7.3" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="956.3,109.5 814.4,147.2 807.0,102.7 785.8,111.1 800.4,182.3" fill="none" stroke="#475569" stroke-width="7.3" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="584.4,1735.7 601.0,1733.4" fill="none" stroke="#475569" stroke-width="9.6" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="292.0,212.1 327.5,202.7 390.5,195.6" fill="none" stroke="#475569" stroke-width="12.0" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="603.3,1741.7 586.4,1744.2 497.1,1740.2 484.8,1733.9" fill="none" stroke="#475569" stroke-width="9.6" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="451.4,463.8 431.4,418.1 427.5,414.3 420.3,413.7 372.8,435.2 367.8,434.5 311.0,324.6 305.9,322.6 301.1,323.9" fill="none" stroke="#475569" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="672.1,225.2 647.1,237.3 643.5,248.7 655.1,267.1" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="535.7,208.3 558.6,264.1 558.8,270.8 555.1,277.7 547.4,285.8 534.0,295.0 533.6,302.4 561.2,359.4 583.6,413.6 634.7,600.9" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="820.4,582.9 782.6,598.0 765.3,589.0 750.5,546.9 255.2,776.9" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="711.2,239.3 655.1,267.1 634.5,305.5 551.2,339.6" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="477.5,518.6 522.9,623.0 521.7,653.7" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="498.6,762.2 568.5,719.6 647.3,690.3 652.5,679.8 632.0,642.1 625.1,621.4 623.8,606.0" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="403.5,820.5 380.6,769.4 484.4,722.5" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="831.3,1698.2 468.7,678.2" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="673.4,689.9 665.7,679.1 649.3,673.6" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="827.1,743.1 535.7,866.5 344.8,951.3" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="884.2,914.0 910.4,994.7 756.6,1045.7 659.7,1074.1 615.5,1091.2" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="669.3,957.6 577.4,984.0" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="793.2,1591.3 1028.1,1501.5 1014.5,1443.4 988.4,1352.2 930.7,1157.9 881.5,1005.1" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="865.7,878.3 822.8,893.0 717.0,923.2 708.7,886.1 747.8,870.7 740.2,846.9" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="795.6,1597.9 655.1,1650.5 605.6,1515.2 615.1,1490.9 591.5,1421.2 717.3,1377.5" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="780.1,844.5 850.9,825.1 898.4,809.9 915.7,862.1" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="717.0,923.2 756.6,1045.7" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="813.5,835.2 838.7,897.1" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="1055.6,1613.9 934.7,1661.1 831.3,1698.2 614.0,1780.3" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="101.2,638.2 165.7,767.9 182.0,788.2 203.8,792.8 234.2,778.5" fill="none" stroke="#475569" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="382.0,1082.4 307.5,1088.8 260.6,1129.4 253.4,1144.6 252.4,1165.9 264.2,1188.2 283.6,1200.4 309.1,1208.0 335.6,1209.0 358.5,1204.0 424.6,1181.6" fill="none" stroke="#475569" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="647.7,1863.9 614.7,1874.6 576.0,1877.6 532.1,1877.1 506.1,1872.0 480.6,1862.6" fill="none" stroke="#475569" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="943.1,1718.2 956.7,1750.4 997.5,1811.2 1028.1,1886.3 1090.8,2054.7 1125.1,2090.0" fill="none" stroke="#475569" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="915.9,1667.9 943.1,1718.2" fill="none" stroke="#475569" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="638.7,1843.6 622.5,1851.3" fill="none" stroke="#364f6b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="930.7,1157.9 670.8,1246.8" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="497.9,1303.6 670.8,1246.8" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="497.9,1303.6 478.3,1308.5" fill="none" stroke="#475569" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="717.0,923.2 677.0,929.6 636.9,823.6" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="834.3,1190.9 808.6,1113.1 784.7,1096.1 760.7,1083.7 754.7,1073.0 749.5,1047.8" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="655.1,1650.5 690.2,1751.5" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="894.6,946.0 737.4,986.4" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="509.3,1420.5 522.9,1422.7" fill="none" stroke="#475569" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="264.1,740.5 214.7,633.1 214.7,628.5 217.2,622.9 368.2,552.7" fill="none" stroke="#475569" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="614.7,1831.8 599.8,1832.2 584.5,1829.2 574.8,1821.7 571.7,1815.5 566.9,1786.4 567.7,1779.3 574.6,1764.5 588.5,1753.3" fill="none" stroke="#475569" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="822.0,681.3 836.3,716.8 824.5,727.4 827.1,743.1" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <polyline points="316.0,896.6 336.3,888.1 322.9,861.2 403.5,820.5" fill="none" stroke="#526c88" stroke-width="5.9" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="793.6" y="1316.4" width="162.8" height="207.2" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" />
+  <line x1="793.6" y1="1420.0" x2="956.4" y2="1420.0" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" />
+  <circle cx="875.0" cy="1420.0" r="16.9" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" />
+  <polygon class="bldg" data-info="Department of English (w119065881) · h=18.01m · 22.50027, 88.36994" points="501.3,801.8 448.9,826.5 460.8,851.4 500.0,832.9 514.0,862.2 473.6,881.2 472.7,879.1 457.6,884.8 453.6,876.3 461.4,872.6 459.9,869.5 450.4,874.0 434.1,839.8 397.7,857.0 421.4,906.6 384.6,924.0 379.2,912.6 376.1,914.1 346.4,851.9 426.6,814.1 421.3,802.9 487.1,771.9" fill="#284868" stroke="#7ca4c8" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Department of History (w119065883) · h=13.58m · 22.50093, 88.36985" points="455.5,695.1 468.1,722.2 396.4,755.2 383.7,728.1" fill="#284868" stroke="#7ca4c8" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119066511) · h=11.87m · 22.50260, 88.37039" points="530.1,359.1 546.6,396.3 526.8,404.9 510.3,367.7" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119066513) · h=14.85m · 22.50181, 88.37054" points="496.3,549.1 512.1,542.4 513.0,544.4 565.0,522.3 564.1,520.3 577.1,514.8 583.8,530.4 588.1,528.6 593.6,541.5 575.2,549.3 570.7,538.9 521.8,559.6 527.1,571.8 605.5,538.6 612.4,554.7 516.3,595.5" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="AC Canteen (Amenity Centre Canteen) (w119066515) · h=13.84m · 22.49991, 88.37094" points="643.3,896.3 662.7,954.7 621.7,968.1 602.3,909.7" fill="#284868" stroke="#7ca4c8" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Nano Device Simulation Laboratory (w119066516) · h=13.14m · 22.49972, 88.37135" points="718.5,939.9 737.5,991.7 704.9,1003.5 685.9,951.8" fill="#284868" stroke="#7ca4c8" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119066517) · h=12.93m · 22.50270, 88.37013" points="476.2,326.6 503.4,390.5 480.6,400.1 453.4,336.2" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119066522) · h=13.67m · 22.50197, 88.37043" points="584.6,501.9 564.5,511.3 558.9,499.5 512.3,521.2 518.3,533.8 502.1,541.3 487.1,509.8 570.0,471.0" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119066523) · h=11.64m · 22.50314, 88.37038" points="512.7,288.7 504.7,272.8 541.5,254.6 549.4,270.5" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119066524) · h=12.36m · 22.50332, 88.37084" points="633.3,207.7 640.3,223.2 620.5,231.9 627.9,248.4 615.2,254.0 607.7,237.4 587.0,246.6 580.1,231.3" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119066525) · h=11.53m · 22.50302, 88.37005" points="449.4,312.5 442.6,297.5 479.5,281.0 486.3,296.1" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119066526) · h=13.21m · 22.50303, 88.37072" points="547.7,312.1 585.5,295.0 579.7,282.5 602.6,272.2 608.4,284.7 620.7,279.1 629.2,297.6 556.2,330.7" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119066527) · h=11.85m · 22.50332, 88.37029" points="491.5,254.5 484.2,238.4 528.7,218.4 536.1,234.4" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119066529) · h=13.02m · 22.50141, 88.37109" points="697.4,619.2 668.3,632.1 672.6,641.8 643.8,654.6 633.7,632.1 647.4,626.0 642.5,615.1 686.7,595.5" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119066530) · h=11.68m · 22.50319, 88.36997" points="434.5,279.3 426.5,261.5 462.0,245.8 470.0,263.6" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Pharmaceutical Technology (w119066533) · h=16.19m · 22.50114, 88.37066" points="492.2,681.9 491.0,679.0 612.1,630.3 624.9,661.5 589.1,675.9 592.9,685.1 627.4,671.2 625.6,666.8 637.6,662.0 647.3,685.8 608.7,701.4 607.0,697.3 582.1,707.3 575.1,690.2 584.8,686.3 581.1,677.4 494.8,712.2 483.9,685.3" fill="#284868" stroke="#7ca4c8" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119066536) · h=15.34m · 22.50061, 88.37055" points="530.1,823.4 558.7,810.5 547.2,785.4 519.0,798.1 506.1,770.0 532.9,757.9 530.8,753.2 553.9,742.8 559.9,755.9 552.4,759.3 560.5,777.0 584.3,766.2 593.3,785.9 569.0,796.9 572.3,804.1 584.8,798.5 591.2,812.7 598.3,809.4 605.0,823.9 543.1,851.8" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119066537) · h=13.14m · 22.50241, 88.37041" points="510.5,453.8 495.0,420.9 510.6,413.7 517.4,428.0 526.9,423.6 523.4,416.2 543.6,406.8 548.1,416.4 569.7,406.4 577.4,422.8" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119066538) · h=13.14m · 22.50253, 88.37082" points="586.7,395.2 596.5,390.0 581.8,362.9 593.2,356.8 610.9,389.6 631.5,378.6 642.3,398.6 621.3,409.8 617.6,403.0 609.2,407.4 625.0,436.7 612.7,443.3" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119066541) · h=13.8m · 22.50153, 88.37063" points="622.0,595.2 601.3,604.4 595.5,591.6 549.4,612.2 554.7,623.9 537.3,631.6 522.9,599.8 607.1,562.1" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119066542) · h=13.44m · 22.50108, 88.37135" points="709.6,709.7 707.5,704.4 681.5,714.5 675.0,698.1 700.0,688.3 697.8,682.8 753.1,661.1 763.9,688.4" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Department of Geological Sciences (w119066543) · h=16.24m · 22.50077, 88.37144" points="646.7,805.3 634.7,778.6 809.2,707.1 823.0,740.1" fill="#284868" stroke="#7ca4c8" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067385) · h=13.66m · 22.49969, 88.37209" points="886.0,952.1 895.4,980.5 818.0,1006.0 808.5,977.5" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Institute of Chemical Engineers (w119067386) · h=11.82m · 22.49809, 88.37043" points="522.8,1324.9 514.5,1301.6 541.1,1291.0 544.3,1297.2 559.1,1313.4" fill="#284868" stroke="#7ca4c8" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067388) · h=11.83m · 22.50040, 88.37225" points="870.6,849.4 862.3,825.8 894.4,814.7 902.7,838.3" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067391) · h=12.45m · 22.49988, 88.37250" points="950.8,916.2 959.8,942.8 934.2,951.3 931.2,942.6 903.8,951.7 897.8,933.8" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067392) · h=12.83m · 22.49914, 88.37132" points="736.7,1067.9 744.0,1088.8 674.7,1112.7 667.4,1091.8" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067393) · h=11.29m · 22.49988, 88.37167" points="778.3,922.3 786.5,948.4 767.8,954.2 759.6,928.0" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Dr. Triguna Sen Auditorium (w119067394) · h=14.49m · 22.49836, 88.37151" points="801.9,1232.7 762.2,1244.5 761.2,1259.2 737.8,1265.7 707.1,1291.6 694.2,1275.3 700.4,1268.7 693.3,1244.5 747.3,1224.0 749.5,1228.2 795.8,1214.4" fill="#284868" stroke="#7ca4c8" stroke-width="1.3" />
+  <polygon class="bldg" data-info="School of Cognitive Science (w119067395) · h=13.6m · 22.49994, 88.37205" points="803.7,945.4 829.0,936.5 820.1,911.7 846.8,902.3 851.1,914.3 863.2,910.0 868.0,923.6 874.0,921.4 880.5,939.4 810.4,964.2" fill="#284868" stroke="#7ca4c8" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067396) · h=12.11m · 22.50024, 88.37219" points="903.9,844.4 909.1,858.7 876.3,870.3 873.0,861.0 868.4,862.6 871.2,870.4 837.2,882.4 832.7,869.5" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067399) · h=11.13m · 22.49912, 88.37099" points="657.6,1082.1 662.1,1094.5 629.2,1106.3 624.7,1093.9" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067400) · h=15.41m · 22.49910, 88.37213" points="813.0,1084.2 860.2,1066.5 865.1,1079.4 877.3,1074.8 899.9,1134.5 840.4,1156.7" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067401) · h=12.92m · 22.50016, 88.37154" points="712.6,890.3 756.7,876.4 751.4,860.1 763.7,856.2 776.6,896.4 720.2,914.2" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067402) · h=13.15m · 22.49929, 88.37180" points="831.3,1060.9 809.0,1069.5 812.2,1077.5 797.2,1083.2 794.6,1076.4 776.3,1083.5 766.1,1057.7 784.4,1050.7 781.2,1042.7 798.6,1035.9 801.3,1042.6 821.1,1035.0" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067406) · h=12.81m · 22.50008, 88.37240" points="883.7,899.6 903.6,892.8 906.0,899.9 916.8,896.3 912.0,882.3 927.0,877.2 939.9,915.0 894.4,930.4" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067407) · h=11.98m · 22.50034, 88.37204" points="829.2,863.2 820.8,838.7 855.6,827.0 863.9,851.6" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067408) · h=12.0m · 22.49938, 88.37207" points="850.8,1061.7 841.8,1039.9 835.2,1042.6 830.1,1030.5 858.8,1018.8 872.8,1052.7" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067409) · h=12.0m · 22.50039, 88.37245" points="924.3,869.1 902.5,807.5 916.5,802.6 938.3,864.2" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067412) · h=13.71m · 22.49969, 88.37256" points="923.9,1009.5 907.6,968.2 960.1,947.6 976.5,989.0" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067413) · h=12.0m · 22.50027, 88.37180" points="787.1,879.6 777.1,851.1 807.3,840.6 817.4,869.1" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067414) · h=12.01m · 22.50059, 88.37228" points="853.6,798.7 896.5,788.4 895.8,785.3 909.7,781.9 914.2,800.5 857.4,814.1" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067415) · h=11.15m · 22.50014, 88.37185" points="794.3,898.9 789.3,885.2 819.6,874.2 824.7,887.8" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067416) · h=13.04m · 22.49895, 88.37115" points="663.3,1099.8 671.8,1124.6 697.9,1115.8 707.9,1145.1 674.9,1156.2 670.8,1144.3 659.2,1148.2 644.7,1106.1" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067419) · h=12.6m · 22.50049, 88.37191" points="778.1,821.9 811.3,812.4 808.9,804.2 827.5,798.9 830.2,808.3 846.1,803.7 850.8,820.0 783.2,839.4" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067741) · h=12.17m · 22.49663, 88.37085" points="637.2,1616.0 608.5,1626.6 597.4,1593.7 625.5,1581.6" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067743) · h=11.95m · 22.49642, 88.37094" points="649.5,1667.2 629.9,1673.2 617.8,1629.7 636.7,1622.1" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067744) · h=11.38m · 22.49677, 88.37080" points="622.8,1579.9 595.9,1590.7 588.7,1572.4 616.1,1560.7" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067745) · h=11.73m · 22.49596, 88.37088" points="621.8,1718.3 637.8,1758.4 620.9,1765.0 604.6,1723.5" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067746) · h=12.17m · 22.49738, 88.37067" points="586.2,1426.4 602.5,1467.0 579.6,1476.1 563.0,1434.4" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067747) · h=18.27m · 22.49629, 88.37145" points="755.6,1716.9 735.2,1662.2 727.4,1667.1 743.8,1715.8 703.1,1731.6 678.0,1666.7 693.7,1658.5 698.8,1668.6 716.7,1661.5 707.1,1634.8 790.3,1603.9 822.0,1691.1" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067748) · h=13.51m · 22.49615, 88.37096" points="620.6,1703.6 613.0,1706.7 607.2,1687.3 622.0,1683.7 629.3,1701.1 636.8,1700.9 631.9,1687.4 657.3,1680.2 661.8,1690.3 651.8,1695.5 669.0,1742.0 639.4,1753.7" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119067749) · h=11.33m · 22.49636, 88.37082" points="620.8,1681.8 609.7,1683.5 601.0,1636.3 612.7,1633.8" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Production Engineering Department (w119067750) · h=16.09m · 22.49744, 88.37111" points="709.0,1386.3 727.5,1437.6 703.9,1446.1 692.2,1410.1 682.0,1413.6 695.9,1450.3 653.9,1464.8 641.8,1430.0 632.1,1433.5 645.9,1469.5 617.2,1481.1 598.2,1426.4" fill="#284868" stroke="#7ca4c8" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Computer Science (w119067751) · h=18.5m · 22.49695, 88.37127" points="675.0,1632.8 670.4,1613.5 679.1,1611.0 647.8,1519.1 637.2,1522.2 621.4,1483.2 694.2,1455.7 699.0,1474.1 739.2,1460.8 749.9,1487.7 664.3,1516.2 676.0,1546.6 701.0,1537.5 720.4,1584.6 773.4,1568.8 784.2,1593.7" fill="#284868" stroke="#7ca4c8" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Civil Engineering (w119067752) · h=14.28m · 22.49679, 88.37102" points="613.2,1519.7 631.1,1511.6 636.2,1525.8 645.9,1524.3 675.5,1610.0 665.7,1612.9 669.8,1627.1 653.9,1633.6" fill="#284868" stroke="#7ca4c8" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Doeacc Society (w119067753) · h=14.79m · 22.49700, 88.37144" points="724.0,1579.0 703.1,1519.7 712.1,1516.0 708.0,1506.5 748.8,1490.2 774.0,1561.8" fill="#284868" stroke="#7ca4c8" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Chemical Engineering Department (w119068211) · h=18.5m · 22.49678, 88.37330" points="1074.2,1494.4 1079.4,1508.5 1089.4,1504.9 1114.6,1573.5 1108.5,1575.7 1114.1,1590.8 1105.9,1593.7 1110.3,1605.7 1094.8,1611.4 1097.8,1619.6 1086.9,1623.5 1076.3,1594.9 1016.7,1616.6 983.7,1527.3" fill="#284868" stroke="#7ca4c8" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119068213) · h=10.85m · 22.49800, 88.37282" points="988.7,1337.6 980.2,1312.5 992.1,1308.4 1000.7,1333.6" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119068214) · h=12.22m · 22.49791, 88.37332" points="1078.1,1366.4 1071.3,1347.8 1075.3,1346.4 1073.2,1340.4 1087.3,1335.3 1083.9,1326.1 1100.8,1320.0 1113.2,1353.7" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119068215) · h=11.42m · 22.49813, 88.37328" points="1077.3,1274.6 1093.1,1316.8 1080.4,1321.5 1064.6,1279.3" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119068216) · h=16.75m · 22.49729, 88.37335" points="1055.4,1418.2 1064.2,1441.4 1071.2,1438.8 1068.8,1432.6 1078.2,1429.0 1080.3,1434.5 1106.5,1424.7 1112.4,1440.4 1135.7,1431.6 1145.1,1456.2 1123.6,1464.3 1127.0,1473.3 1114.3,1478.1 1128.8,1516.0 1120.8,1519.0 1127.8,1537.3 1107.9,1544.8 1097.4,1517.5 1106.0,1514.3 1090.2,1472.9 1042.8,1490.7 1037.6,1477.0 1030.8,1479.6 1013.4,1434.0" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Mechanical Engineering Building (w119068220) · h=14.81m · 22.49775, 88.37310" points="994.7,1356.2 1057.5,1336.1 1063.0,1353.2 1032.6,1362.9 1039.5,1384.1 1069.6,1374.5 1078.7,1402.6 1016.2,1422.5" fill="#284868" stroke="#7ca4c8" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w119068221) · h=12.23m · 22.49651, 88.37316" points="1033.6,1647.3 1026.1,1628.2 1079.0,1609.8 1087.7,1627.1" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Aahar Canteen (w119068222) · h=5.05m · 22.49683, 88.37242" points="915.2,1580.0 912.3,1572.1 896.7,1577.7 894.2,1570.9 900.2,1568.8 897.7,1562.1 902.5,1560.4 900.5,1555.2 909.6,1551.9 912.0,1558.5 969.1,1537.8 976.4,1557.8" fill="#284868" stroke="#7ca4c8" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w359019459) · h=11.69m · 22.50292, 88.37104" points="678.0,314.5 635.0,333.9 628.3,319.2 671.2,299.8" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w363679737) · h=12.02m · 22.49949, 88.37141" points="703.0,1008.8 732.1,999.2 742.3,1029.5 713.2,1039.1" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w363679742) · h=13.41m · 22.50128, 88.37133" points="745.0,656.8 681.1,680.0 670.0,649.8 733.8,626.6" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w363679743) · h=12.52m · 22.49959, 88.37173" points="760.2,988.1 795.0,975.9 807.3,1010.5 772.5,1022.8" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w363679745) · h=12.79m · 22.50090, 88.37077" points="588.4,764.7 571.3,723.3 611.2,707.0 615.5,717.6 606.1,721.4 618.8,752.3" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w363679746) · h=13.0m · 22.50144, 88.37169" points="814.7,626.5 781.6,637.3 779.7,631.6 753.9,640.0 745.0,613.1 764.8,606.7 766.2,611.0 805.4,598.2" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w363679747) · h=11.73m · 22.50330, 88.37117" points="646.7,245.6 700.5,220.8 703.8,227.7 698.4,230.2 701.3,236.6 658.5,256.4 655.7,250.4 650.2,253.0" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w363679748) · h=11.29m · 22.50366, 88.37145" points="720.3,182.8 717.0,170.1 723.5,168.5 719.7,153.5 732.0,150.5 735.7,165.1 742.1,163.5 745.4,176.5" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w363679749) · h=11.29m · 22.50350, 88.37149" points="728.3,216.1 725.0,203.3 731.5,201.6 727.7,186.8 740.0,183.7 743.7,198.4 750.0,196.8 753.3,209.7" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Campus Building (w363679750) · h=11.29m · 22.50359, 88.37129" points="715.6,191.1 690.5,197.4 687.3,184.6 693.8,183.0 689.9,168.1 702.2,165.0 705.9,179.7 712.3,178.1" fill="#1d354e" stroke="#466c90" stroke-width="1.3" />
+  <polygon class="bldg" data-info="Subarna Jayanti Bhavan (w119065880) · h=17.5m · 22.50079, 88.37001" points="402.0,765.4 460.5,737.9 465.7,742.1 478.9,736.9 487.2,741.1 491.6,756.7 413.1,792.2" fill="#b45309" fill-opacity="0.88" stroke="#fbbf24" stroke-width="2.5" />
+  <polygon class="bldg" data-info="TEQIP Building (w119066528) · h=16.0m · 22.49912, 88.37043" points="507.5,1114.5 520.4,1109.6 513.8,1092.1 503.8,1095.9 493.0,1067.5 549.9,1046.0 560.5,1073.6 551.9,1076.8 560.4,1099.0 567.2,1096.4 577.4,1123.1 519.2,1145.1" fill="#b45309" fill-opacity="0.88" stroke="#fbbf24" stroke-width="2.5" />
+  <polygon class="bldg" data-info="Blue Earth Workshop (w119067390) · h=9.5m · 22.49796, 88.37091" points="542.7,1392.3 601.5,1372.7 591.3,1339.7 641.7,1321.4 638.3,1310.9 578.5,1332.2 566.3,1303.8 671.4,1269.8 680.0,1295.0 669.9,1299.2 674.0,1312.4 682.1,1308.3 705.5,1370.5 555.1,1425.9" fill="#b45309" fill-opacity="0.88" stroke="#fbbf24" stroke-width="2.5" />
+  <polygon class="bldg" data-info="Aurobindo Bhavan (w119068224) · h=13.5m · 22.49660, 88.37225" points="920.8,1618.4 923.5,1625.1 918.9,1628.2 919.9,1633.8 900.9,1641.3 898.9,1635.2 893.8,1636.2 892.3,1630.1 837.8,1649.5 833.7,1644.4 819.9,1650.0 805.1,1612.5 811.1,1610.3 807.2,1600.8 814.7,1599.7 820.8,1613.4 846.5,1604.4 852.1,1614.5 879.0,1604.8 875.0,1593.2 886.1,1589.5 882.7,1584.1 904.0,1577.9 908.2,1586.1 916.4,1584.1 918.9,1589.7 959.2,1574.5 973.4,1570.8 983.7,1595.8" fill="#059669" fill-opacity="0.88" stroke="#6ee7b7" stroke-width="2.5" />
+  <polygon class="bldg" data-info="Gandhi Bhavan (w363679735) · h=12.0m · 22.49953, 88.37095" points="704.7,1037.8 669.9,1050.8 655.8,1013.4 616.7,1027.9 612.1,1015.7 603.3,1019.0 596.2,1000.1 606.3,996.3 602.7,987.0 675.3,959.9" fill="#b45309" fill-opacity="0.88" stroke="#fbbf24" stroke-width="2.5" />
+  <polygon class="bldg" data-info="Central Library (w820917787) · h=14.5m · 22.49883, 88.37149" points="688.2,1200.9 677.5,1167.2 738.0,1145.7 735.3,1135.4 756.2,1128.3 760.8,1144.7 767.0,1142.5 776.1,1168.5" fill="#b45309" fill-opacity="0.88" stroke="#fbbf24" stroke-width="2.5" />
+  <circle cx="681.1" cy="533.8" r="44.4" fill="rgba(245, 158, 11, 0.18)" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="7 5" />
+  <circle cx="939.4" cy="1143.5" r="62.9" fill="rgba(245, 158, 11, 0.18)" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="7 5" />
+  <circle cx="578.0" cy="1206.0" r="51.8" fill="rgba(245, 158, 11, 0.18)" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="7 5" />
+  <text x="442.2" y="859.4" class="bldg-lbl">Dept. English</text>
+  <text x="425.9" y="711.1" class="bldg-lbl">Dept. History</text>
+  <text x="632.5" y="932.2" class="bldg-lbl">AC Canteen</text>
+  <text x="711.7" y="971.7" class="bldg-lbl">Nano Device Lab</text>
+  <text x="581.0" y="680.9" class="bldg-lbl">Pharma Tech</text>
+  <text x="728.4" y="757.8" class="bldg-lbl">Dept. Geological Sciences</text>
+  <text x="558.4" y="1295.6" class="bldg-lbl">Inst. Chem. Engrs.</text>
+  <text x="741.0" y="1249.9" class="bldg-lbl">Triguna Sen Aud.</text>
+  <text x="844.7" y="926.9" class="bldg-lbl">Cognitive Science</text>
+  <text x="666.6" y="1437.4" class="bldg-lbl">Production Engg. Dept.</text>
+  <text x="695.8" y="1538.0" class="bldg-lbl">Computer Science</text>
+  <text x="648.9" y="1570.6" class="bldg-lbl">Civil Engg.</text>
+  <text x="728.3" y="1540.9" class="bldg-lbl">DOEACC</text>
+  <text x="1082.3" y="1574.3" class="bldg-lbl">Chemical Engg. Dept.</text>
+  <text x="1044.0" y="1374.0" class="bldg-lbl">Mechanical Engg. Building</text>
+  <text x="915.5" y="1556.8" class="bldg-lbl">Aahar Canteen</text>
+  <polygon points="497.9,1296.6 504.9,1303.6 497.9,1310.6 490.9,1303.6" fill="#fb7185" stroke="#fff1f2" stroke-width="1.5" />
+  <text x="485.9" y="1307.6" text-anchor="end" class="gate-lbl">Gate 3</text>
+  <polygon points="344.8,944.3 351.8,951.3 344.8,958.3 337.8,951.3" fill="#fb7185" stroke="#fff1f2" stroke-width="1.5" />
+  <text x="332.8" y="955.3" text-anchor="end" class="gate-lbl">Gate 4</text>
+  <polygon points="412.9,1178.5 419.9,1185.5 412.9,1192.5 405.9,1185.5" fill="#fb7185" stroke="#fff1f2" stroke-width="1.5" />
+  <polygon points="623.1,1769.9 630.1,1776.9 623.1,1783.9 616.1,1776.9" fill="#fb7185" stroke="#fff1f2" stroke-width="1.5" />
+  <text x="611.1" y="1780.9" text-anchor="end" class="gate-lbl">Gate 2</text>
+  <polygon points="933.2,1693.1 940.2,1700.1 933.2,1707.1 926.2,1700.1" fill="#fb7185" stroke="#fff1f2" stroke-width="1.5" />
+  <polygon points="509.3,1413.5 516.3,1420.5 509.3,1427.5 502.3,1420.5" fill="#fb7185" stroke="#fff1f2" stroke-width="1.5" />
+  <polygon points="273.5,761.4 280.5,768.4 273.5,775.4 266.5,768.4" fill="#fb7185" stroke="#fff1f2" stroke-width="1.5" />
+  <polygon points="316.0,889.6 323.0,896.6 316.0,903.6 309.0,896.6" fill="#fb7185" stroke="#fff1f2" stroke-width="1.5" />
+  <polygon points="828.8,1535.6 833.9,1587.6 869.6,1568.1" fill="rgba(56, 189, 248, 0.35)" stroke="#38bdf8" stroke-width="1.2" />
+  <circle cx="828.8" cy="1535.6" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="2" />
+  <rect x="842.8" y="1507.6" width="88" height="21" rx="5" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.4" />
+  <text x="886.8" y="1521.6" text-anchor="middle" style="font:700 11px sans-serif;fill:#e0f2fe">SPAWN VIEW</text>
+  <line x1="681.1" y1="533.8" x2="1070.0" y2="535.0" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 4" />
+  <rect x="1070.0" y="513.0" width="228" height="44" rx="7" fill="#0f172a" fill-opacity="0.94" stroke="#fbbf24" stroke-width="1.8" />
+  <text x="1081.0" y="531.0" class="call-title">1. OAT (Open Air Theatre)</text>
+  <text x="1081.0" y="548.0" class="call-sub">zone · r=24m · tiered stage</text>
+  <circle cx="681.1" cy="533.8" r="13" fill="#fbbf24" stroke="#0f172a" stroke-width="2.5" />
+  <text x="681.1" y="533.8" class="pin-num">1</text>
+  <line x1="939.4" y1="1143.5" x2="1070.0" y2="1152.0" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 4" />
+  <rect x="1070.0" y="1130.0" width="228" height="44" rx="7" fill="#0f172a" fill-opacity="0.94" stroke="#fbbf24" stroke-width="1.8" />
+  <text x="1081.0" y="1148.0" class="call-title">2. Jheel Par</text>
+  <text x="1081.0" y="1165.0" class="call-sub">beside Jheel way 119068218</text>
+  <circle cx="939.4" cy="1143.5" r="13" fill="#fbbf24" stroke="#0f172a" stroke-width="2.5" />
+  <text x="939.4" y="1143.5" class="pin-num">2</text>
+  <line x1="634.3" y1="1010.8" x2="1070.0" y2="985.0" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 4" />
+  <rect x="1070.0" y="963.0" width="228" height="44" rx="7" fill="#0f172a" fill-opacity="0.94" stroke="#fbbf24" stroke-width="1.8" />
+  <text x="1081.0" y="981.0" class="call-title">3. Gandhi Bhavan</text>
+  <text x="1081.0" y="998.0" class="call-sub">way 363679735 · auditorium</text>
+  <circle cx="634.3" cy="1010.8" r="13" fill="#fbbf24" stroke="#0f172a" stroke-width="2.5" />
+  <text x="634.3" y="1010.8" class="pin-num">3</text>
+  <line x1="535.4" y1="1095.0" x2="242.0" y2="1080.0" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 4" />
+  <rect x="14.0" y="1058.0" width="228" height="44" rx="7" fill="#0f172a" fill-opacity="0.94" stroke="#fbbf24" stroke-width="1.8" />
+  <text x="25.0" y="1076.0" class="call-title">4. TEQIP Building</text>
+  <text x="25.0" y="1093.0" class="call-sub">way 119066528 · h=16.0m</text>
+  <circle cx="535.4" cy="1095.0" r="13" fill="#fbbf24" stroke="#0f172a" stroke-width="2.5" />
+  <text x="535.4" y="1095.0" class="pin-num">4</text>
+  <line x1="882.9" y1="1610.3" x2="1070.0" y2="1612.0" stroke="#34d399" stroke-width="1.8" stroke-dasharray="5 4" />
+  <rect x="1070.0" y="1590.0" width="228" height="44" rx="7" fill="#0f172a" fill-opacity="0.94" stroke="#34d399" stroke-width="1.8" />
+  <text x="1081.0" y="1608.0" class="call-title">5. Aurobindo Bhavan [BUILT]</text>
+  <text x="1081.0" y="1625.0" class="call-sub">way 119068224 · portico &amp; towers</text>
+  <circle cx="882.9" cy="1610.3" r="13" fill="#34d399" stroke="#0f172a" stroke-width="2.5" />
+  <text x="882.9" y="1610.3" class="pin-num">5</text>
+  <rect x="778.2" y="1444.8" width="192" height="44" rx="7" fill="#0f172a" fill-opacity="0.92" stroke="#fbbf24" stroke-width="1.8" />
+  <text x="874.2" y="1463.8" text-anchor="middle" class="call-title">6. Main Playground</text>
+  <text x="874.2" y="1479.8" text-anchor="middle" class="call-sub">way 398561051 · 5v5 football</text>
+  <circle cx="874.2" cy="1420.8" r="13" fill="#fbbf24" stroke="#0f172a" stroke-width="2.5" />
+  <text x="874.2" y="1420.8" class="pin-num">6</text>
+  <line x1="578.0" y1="1206.0" x2="242.0" y2="1184.0" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 4" />
+  <rect x="14.0" y="1162.0" width="228" height="44" rx="7" fill="#0f172a" fill-opacity="0.94" stroke="#fbbf24" stroke-width="1.8" />
+  <text x="25.0" y="1180.0" class="call-title">7. Green Zone (Adda + Smoke)</text>
+  <text x="25.0" y="1197.0" class="call-sub">zone · r=28m · tree canopy</text>
+  <circle cx="578.0" cy="1206.0" r="13" fill="#fbbf24" stroke="#0f172a" stroke-width="2.5" />
+  <text x="578.0" y="1206.0" class="pin-num">7</text>
+  <line x1="457.0" y1="753.2" x2="242.0" y2="745.0" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 4" />
+  <rect x="14.0" y="723.0" width="228" height="44" rx="7" fill="#0f172a" fill-opacity="0.94" stroke="#fbbf24" stroke-width="1.8" />
+  <text x="25.0" y="741.0" class="call-title">8. Subarna Jayanti Bhavan</text>
+  <text x="25.0" y="758.0" class="call-sub">way 119065880 · h=17.5m</text>
+  <circle cx="457.0" cy="753.2" r="13" fill="#fbbf24" stroke="#0f172a" stroke-width="2.5" />
+  <text x="457.0" y="753.2" class="pin-num">8</text>
+  <line x1="737.4" y1="1154.2" x2="1070.0" y2="1068.0" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 4" />
+  <rect x="1070.0" y="1046.0" width="228" height="44" rx="7" fill="#0f172a" fill-opacity="0.94" stroke="#fbbf24" stroke-width="1.8" />
+  <text x="1081.0" y="1064.0" class="call-title">9. Central Library</text>
+  <text x="1081.0" y="1081.0" class="call-sub">way 820917787 · h=14.5m</text>
+  <circle cx="737.4" cy="1154.2" r="13" fill="#fbbf24" stroke="#0f172a" stroke-width="2.5" />
+  <text x="737.4" y="1154.2" class="pin-num">9</text>
+  <line x1="628.4" y1="1332.4" x2="242.0" y2="1335.0" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 4" />
+  <rect x="14.0" y="1313.0" width="228" height="44" rx="7" fill="#0f172a" fill-opacity="0.94" stroke="#fbbf24" stroke-width="1.8" />
+  <text x="25.0" y="1331.0" class="call-title">10. Blue Earth Workshop</text>
+  <text x="25.0" y="1348.0" class="call-sub">way 119067390 · 1946 workshop</text>
+  <circle cx="628.4" cy="1332.4" r="13" fill="#fbbf24" stroke="#0f172a" stroke-width="2.5" />
+  <text x="628.4" y="1332.4" class="pin-num">10</text>
+  <rect x="24" y="20" width="1240" height="78" rx="10" fill="#102236" stroke="#1e3a5f" stroke-width="1.5" />
+  <text x="44" y="55" class="title">JADAVPUR UNIVERSITY (MAIN CAMPUS) · BLUEPRINT OVERVIEW</text>
+  <text x="44" y="80" class="sub">OSM Campus Boundary: way 119068217 (~491m E-W × ~915m N-S) · 81 Buildings · 52 Roads · 4 Ponds · 712 Trees · 10 Landmarks</text>
+  <rect x="1320" y="20" width="396" height="1920" rx="12" fill="#102236" stroke="#1e3a5f" stroke-width="2" />
+  <circle cx="1640" cy="92" r="42" fill="#0c1928" stroke="#38bdf8" stroke-width="1.5" />
+  <polygon points="1640,58 1649,92 1640,84 1631,92" fill="#fbbf24" />
+  <polygon points="1640,126 1649,92 1640,100 1631,92" fill="#475569" />
+  <text x="1640" y="45" text-anchor="middle" style="font:800 14px sans-serif;fill:#fbbf24">N</text>
+  <text x="1344" y="58" class="leg-h">BLUEPRINT KEY</text>
+  <text x="1344" y="80" class="leg-m">Scale: 100 metres</text>
+  <line x1="1344" y1="102" x2="1529.0" y2="102" stroke="#f8fafc" stroke-width="4" />
+  <line x1="1344" y1="95" x2="1344" y2="109" stroke="#f8fafc" stroke-width="2.5" />
+  <line x1="1529.0" y1="95" x2="1529.0" y2="109" stroke="#f8fafc" stroke-width="2.5" />
+  <rect x="1344" y="158" width="22" height="16" rx="3" fill="#12273d" stroke="#38bdf8" stroke-width="2" />
+  <text x="1378" y="171" class="leg-t">JU Boundary Wall (way 119068217)</text>
+  <rect x="1344" y="190" width="22" height="16" rx="3" fill="#059669" stroke="#6ee7b7" stroke-width="2" />
+  <text x="1378" y="203" class="leg-t">Hand-Modelled Landmark [BUILT]</text>
+  <rect x="1344" y="222" width="22" height="16" rx="3" fill="#b45309" stroke="#fbbf24" stroke-width="2" />
+  <text x="1378" y="235" class="leg-t">Planned Landmarks (#1–#4, #6–#10)</text>
+  <rect x="1344" y="254" width="22" height="16" rx="3" fill="#284868" stroke="#7ca4c8" stroke-width="2" />
+  <text x="1378" y="267" class="leg-t">Named Campus Buildings (Procedural)</text>
+  <rect x="1344" y="286" width="22" height="16" rx="3" fill="#1d354e" stroke="#466c90" stroke-width="2" />
+  <text x="1378" y="299" class="leg-t">Other Campus Buildings (81 total)</text>
+  <rect x="1344" y="318" width="22" height="16" rx="3" fill="#145369" stroke="#38bdf8" stroke-width="2" />
+  <text x="1378" y="331" class="leg-t">Campus Ponds &amp; Jheel (4 water areas)</text>
+  <rect x="1344" y="350" width="22" height="16" rx="3" fill="#174234" stroke="#34d399" stroke-width="2" />
+  <text x="1378" y="363" class="leg-t">Main Playground &amp; Pitches</text>
+  <rect x="1344" y="382" width="22" height="16" rx="3" fill="#fb7185" stroke="#fff1f2" stroke-width="2" />
+  <text x="1378" y="395" class="leg-t">Campus Gates (Gates 2, 3, 4)</text>
+  <rect x="1344" y="414" width="22" height="16" rx="3" fill="#38bdf8" stroke="#ffffff" stroke-width="2" />
+  <text x="1378" y="427" class="leg-t">Spawn Point &amp; Initial View</text>
+  <line x1="1340" y1="468" x2="1696" y2="468" stroke="#1e3a5f" stroke-width="1.5" />
+  <text x="1344" y="500" class="leg-h">10 LANDMARKS TO VERIFY</text>
+  <circle cx="1354" cy="524" r="11" fill="#fbbf24" />
+  <text x="1354" y="524" class="pin-num" style="font-size:11px">1</text>
+  <text x="1374" y="528" class="leg-t" style="font-weight:700">OAT (Open Air Theatre) <tspan fill="#fbbf24">[NEXT]</tspan></text>
+  <text x="1374" y="545" class="leg-m">x=-104.8m, z=-479.0m · (22.50186, 88.37119)</text>
+  <circle cx="1354" cy="568" r="11" fill="#fbbf24" />
+  <text x="1354" y="568" class="pin-num" style="font-size:11px">2</text>
+  <text x="1374" y="572" class="leg-t" style="font-weight:700">Jheel Par <tspan fill="#fbbf24">[NEXT]</tspan></text>
+  <text x="1374" y="589" class="leg-m">x=34.8m, z=-149.4m · (22.49888, 88.37255)</text>
+  <circle cx="1354" cy="612" r="11" fill="#fbbf24" />
+  <text x="1354" y="612" class="pin-num" style="font-size:11px">3</text>
+  <text x="1374" y="616" class="leg-t" style="font-weight:700">Gandhi Bhavan <tspan fill="#fbbf24">[NEXT]</tspan></text>
+  <text x="1374" y="633" class="leg-m">x=-130.1m, z=-221.2m · (22.49953, 88.37095)</text>
+  <circle cx="1354" cy="656" r="11" fill="#fbbf24" />
+  <text x="1354" y="656" class="pin-num" style="font-size:11px">4</text>
+  <text x="1374" y="660" class="leg-t" style="font-weight:700">TEQIP Building <tspan fill="#fbbf24">[NEXT]</tspan></text>
+  <text x="1374" y="677" class="leg-m">x=-183.6m, z=-175.7m · (22.49912, 88.37043)</text>
+  <circle cx="1354" cy="700" r="11" fill="#34d399" />
+  <text x="1354" y="700" class="pin-num" style="font-size:11px">5</text>
+  <text x="1374" y="704" class="leg-t" style="font-weight:700">Aurobindo Bhavan <tspan fill="#34d399">[BUILT]</tspan></text>
+  <text x="1374" y="721" class="leg-m">x=4.3m, z=102.9m · (22.49660, 88.37225)</text>
+  <circle cx="1354" cy="744" r="11" fill="#fbbf24" />
+  <text x="1354" y="744" class="pin-num" style="font-size:11px">6</text>
+  <text x="1374" y="748" class="leg-t" style="font-weight:700">Main Playground <tspan fill="#fbbf24">[NEXT]</tspan></text>
+  <text x="1374" y="765" class="leg-m">x=-0.4m, z=0.4m · (22.49753, 88.37221)</text>
+  <circle cx="1354" cy="788" r="11" fill="#fbbf24" />
+  <text x="1354" y="788" class="pin-num" style="font-size:11px">7</text>
+  <text x="1374" y="792" class="leg-t" style="font-weight:700">Green Zone <tspan fill="#fbbf24">[NEXT]</tspan></text>
+  <text x="1374" y="809" class="leg-m">x=-160.6m, z=-115.7m · (22.49858, 88.37065)</text>
+  <circle cx="1354" cy="832" r="11" fill="#fbbf24" />
+  <text x="1354" y="832" class="pin-num" style="font-size:11px">8</text>
+  <text x="1374" y="836" class="leg-t" style="font-weight:700">Subarna Jayanti Bhavan <tspan fill="#fbbf24">[NEXT]</tspan></text>
+  <text x="1374" y="853" class="leg-m">x=-225.9m, z=-360.4m · (22.50079, 88.37001)</text>
+  <circle cx="1354" cy="876" r="11" fill="#fbbf24" />
+  <text x="1354" y="876" class="pin-num" style="font-size:11px">9</text>
+  <text x="1374" y="880" class="leg-t" style="font-weight:700">Central Library <tspan fill="#fbbf24">[NEXT]</tspan></text>
+  <text x="1374" y="897" class="leg-m">x=-74.4m, z=-143.7m · (22.49883, 88.37149)</text>
+  <circle cx="1354" cy="920" r="11" fill="#fbbf24" />
+  <text x="1354" y="920" class="pin-num" style="font-size:11px">10</text>
+  <text x="1374" y="924" class="leg-t" style="font-weight:700">Blue Earth Workshop <tspan fill="#fbbf24">[NEXT]</tspan></text>
+  <text x="1374" y="941" class="leg-m">x=-133.3m, z=-47.3m · (22.49796, 88.37091)</text>
+  <rect x="1340" y="982" width="356" height="190" rx="8" fill="#0c1928" stroke="#334e68" stroke-width="1.5" />
+  <text x="1354" y="1008" style="font:700 13px sans-serif;fill:#7dd3fc">INCLUDED CAMPUS AREA:</text>
+  <text x="1354" y="1029" style="font:500 12px sans-serif;fill:#cbd5e1">• South edge: Aurobindo Bhavan, Gate 2,</text>
+  <text x="1354" y="1050" style="font:500 12px sans-serif;fill:#cbd5e1">  Civil / Chemical / CSE blocks (z = +223m)</text>
+  <text x="1354" y="1071" style="font:500 12px sans-serif;fill:#cbd5e1">• Center: Main Playground, Green Zone,</text>
+  <text x="1354" y="1092" style="font:500 12px sans-serif;fill:#cbd5e1">  Central Library, Jheel Par, TEQIP, Blue Earth</text>
+  <text x="1354" y="1113" style="font:500 12px sans-serif;fill:#cbd5e1">• North: Subarna Jayanti, Pharma, Geology,</text>
+  <text x="1354" y="1134" style="font:500 12px sans-serif;fill:#cbd5e1">  OAT &amp; northern hostels up to z = -692m</text>
+  <text x="1354" y="1155" style="font:500 12px sans-serif;fill:#cbd5e1">• Zero outside Jadavpur city blocks!</text>
+</svg></div></div>
+  <script>
+    const stage = document.getElementById('stage');
+    const wrap = document.getElementById('wrap');
+    const tip = document.getElementById('tip');
+    let scale = 1, tx = 0, ty = 0, down = false, lx = 0, ly = 0;
+    const upd = () => stage.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+    wrap.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      scale = Math.max(0.6, Math.min(8, scale * (e.deltaY < 0 ? 1.15 : 0.87)));
+      upd();
+    }, { passive: false });
+    wrap.addEventListener('pointerdown', (e) => { down = true; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener('pointerup', () => { down = false; });
+    window.addEventListener('pointermove', (e) => {
+      if (down) { tx += e.clientX - lx; ty += e.clientY - ly; lx = e.clientX; ly = e.clientY; upd(); }
+    });
+    document.querySelectorAll('.bldg').forEach((el) => {
+      el.addEventListener('mouseenter', () => { tip.textContent = el.getAttribute('data-info'); });
+    });
+  </script>
+</body>
+</html>

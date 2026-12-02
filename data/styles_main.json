@@ -1,0 +1,102 @@
+{
+  "archetypes": {
+    "ju_heritage": {
+      "wallBottom": "#e5d0a7",
+      "wallTop": "#f5e7c7",
+      "trim": "#7d2f27",
+      "roof": "#967e64",
+      "glass": "#5c7069",
+      "floorHeight": 4.1,
+      "winWidth": 1.45,
+      "winSpacing": 3.5,
+      "winRatioY": 0.56,
+      "styleFlag": 0.0
+    },
+    "ju_brick": {
+      "wallBottom": "#964639",
+      "wallTop": "#b35b49",
+      "trim": "#e3ded3",
+      "roof": "#786e65",
+      "glass": "#34444d",
+      "floorHeight": 3.8,
+      "winWidth": 1.65,
+      "winSpacing": 3.3,
+      "winRatioY": 0.52,
+      "styleFlag": 1.0
+    },
+    "ju_canteen_brick": {
+      "wallBottom": "#9e4936",
+      "wallTop": "#b85c45",
+      "trim": "#7b2e26",
+      "roof": "#944332",
+      "glass": "#2b363c",
+      "floorHeight": 3.8,
+      "winWidth": 1.9,
+      "winSpacing": 3.4,
+      "winRatioY": 0.50,
+      "styleFlag": 1.0
+    },
+    "ju_blue_academic": {
+      "wallBottom": "#9fc0d1",
+      "wallTop": "#c4dce8",
+      "trim": "#f3f1eb",
+      "roof": "#7e858a",
+      "glass": "#2a3b47",
+      "floorHeight": 3.7,
+      "winWidth": 1.75,
+      "winSpacing": 3.2,
+      "winRatioY": 0.54,
+      "styleFlag": 2.0
+    },
+    "ju_academic": {
+      "wallBottom": "#d4ccb9",
+      "wallTop": "#ede5d4",
+      "trim": "#f6f2e8",
+      "roof": "#8c8478",
+      "glass": "#35454e",
+      "floorHeight": 3.7,
+      "winWidth": 1.7,
+      "winSpacing": 3.2,
+      "winRatioY": 0.54,
+      "styleFlag": 0.0
+    },
+    "ju_workshop": {
+      "wallBottom": "#bca991",
+      "wallTop": "#d9cbb5",
+      "trim": "#3d627d",
+      "roof": "#59626a",
+      "glass": "#2c3943",
+      "floorHeight": 4.5,
+      "winWidth": 2.1,
+      "winSpacing": 3.8,
+      "winRatioY": 0.44,
+      "styleFlag": 0.0
+    },
+    "ju_campus_other": {
+      "wallBottom": "#d6cbb6",
+      "wallTop": "#ebe2ce",
+      "trim": "#8a3a30",
+      "roof": "#8e8579",
+      "glass": "#36454d",
+      "floorHeight": 3.6,
+      "winWidth": 1.5,
+      "winSpacing": 3.2,
+      "winRatioY": 0.50,
+      "styleFlag": 0.0
+    }
+  },
+  "ground": {
+    "baseEarth": "#7b8f48",
+    "campusGrass": "#6f9845",
+    "outerGrass": "#56783a",
+    "woodland": "#4a6f35",
+    "pitchTurf": "#739c46",
+    "pitchEarth": "#b38e62",
+    "water": "#36706d",
+    "asphaltRoad": "#575b61",
+    "campusRoad": "#c2baa8",
+    "campusWalk": "#cbbca4",
+    "gravelPath": "#b4a287",
+    "parking": "#8b877d"
+  }
+}

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Unofficial Jadavpur University Campus Crest">
+  <defs>
+    <linearGradient id="crestBg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#8b342b" />
+      <stop offset="100%" stop-color="#5d1d17" />
+    </linearGradient>
+    <linearGradient id="goldTrim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fae8be" />
+      <stop offset="100%" stop-color="#d8a856" />
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="34%" r="36%">
+      <stop offset="0%" stop-color="#ffe08a" stop-opacity="0.95" />
+      <stop offset="60%" stop-color="#e9933c" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#8b342b" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <!-- Shield base -->
+  <path d="M18 18 C18 13 22 10 27 10 H101 C106 10 110 13 110 18 V68 C110 95 64 118 64 118 C64 118 18 95 18 68 Z" fill="url(#crestBg)" stroke="url(#goldTrim)" stroke-width="5" />
+  <path d="M25 22 H103 V67 C103 89 64 109 64 109 C64 109 25 89 25 67 Z" fill="url(#sunGlow)" stroke="#f5e4be" stroke-opacity="0.35" stroke-width="1.5" />
+
+  <!-- Stylized golden sun / flame behind portico -->
+  <circle cx="64" cy="40" r="14" fill="#f7c463" opacity="0.92" />
+  <path d="M64 18 L67 27 L64 25 L61 27 Z M43 32 L51 37 L48 39 Z M85 32 L77 37 L80 39 Z" fill="#fae8be" opacity="0.85" />
+
+  <!-- Heritage 3-arch portico silhouette inspired by campus architecture -->
+  <rect x="33" y="54" width="62" height="5" rx="1.5" fill="#f6e7c3" />
+  <rect x="30" y="50" width="68" height="4" rx="1.5" fill="#e5b869" />
+  <path d="M35 80 V59 H93 V80 H83 V69 C83 64 76 64 76 69 V80 H68 V68 C68 63 60 63 60 68 V80 H52 V69 C52 64 45 64 45 69 V80 Z" fill="#f6e7c3" />
+  <rect x="31" y="80" width="66" height="4.5" rx="1.5" fill="#e5b869" />
+
+  <!-- Bengali 'য' monogram in lower crest -->
+  <text x="64" y="102" text-anchor="middle" font-size="18" font-weight="700" fill="#fae8be" font-family="'Noto Serif Bengali', 'Kohinoor Bangla', Georgia, serif">য</text>
+</svg>

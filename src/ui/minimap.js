@@ -1,15 +1,27 @@
 import { LANDMARKS } from '../config.js';
 import { GREEN_ZONE_CIRCLES } from '../gameplay/adda.js';
 
-export function createCampusMinimap(worldData, { onOpenChange } = {}) {
+export function createCampusMinimap(worldData, { onOpenChange, onFastTravel } = {}) {
   const miniCanvas = document.getElementById('minimap-canvas');
   const fullModal = document.getElementById('fullmap-modal');
   const fullCanvas = document.getElementById('fullmap-canvas');
   const fullCloseBtn = document.getElementById('fullmap-close-btn');
+  const zoomInBtn = document.getElementById('fullmap-zoom-in');
+  const zoomOutBtn = document.getElementById('fullmap-zoom-out');
+  const zoomResetBtn = document.getElementById('fullmap-zoom-reset');
   const miniWrap = document.getElementById('minimap-wrap');
 
   const miniCtx = miniCanvas ? miniCanvas.getContext('2d') : null;
   const fullCtx = fullCanvas ? fullCanvas.getContext('2d') : null;
+
+  // Merge core landmarks + FETSU Union Room + Milan Da Canteen for pins & fast travel
+  const mapLandmarks = [...(worldData.landmarks || LANDMARKS)];
+  if (!mapLandmarks.some((l) => l.id === 'fetsu_union_room')) {
+    mapLandmarks.push({ id: 'fetsu_union_room', name: 'FETSU Union Room', x: -29.2, z: 92.2 });
+  }
+  if (!mapLandmarks.some((l) => l.id === 'milan_da')) {
+    mapLandmarks.push({ id: 'milan_da', name: 'Milan Da Canteen', x: -113.8, z: -258.5 });
+  }
 
   // Compute tight world bounds around JU campus boundary
   let minX = -350, maxX = 165, minZ = -705, maxZ = 235;
@@ -26,7 +38,7 @@ export function createCampusMinimap(worldData, { onOpenChange } = {}) {
 
   const worldW = maxX - minX;
   const worldH = maxZ - minZ;
-  const PIXEL_PER_M = 1.45;
+  const PIXEL_PER_M = 2.2;
   const MAP_W = Math.round(worldW * PIXEL_PER_M);
   const MAP_H = Math.round(worldH * PIXEL_PER_M);
 
@@ -142,16 +154,16 @@ export function createCampusMinimap(worldData, { onOpenChange } = {}) {
     bCtx.font = '600 13px system-ui, -apple-system, sans-serif';
     bCtx.textAlign = 'center';
     bCtx.textBaseline = 'middle';
-    for (const l of worldData.landmarks || LANDMARKS) {
+    for (const l of mapLandmarks) {
       if (typeof l.x !== 'number') continue;
       const lx = toMapX(l.x);
       const ly = toMapY(l.z);
       bCtx.fillStyle = '#8b1e16';
       bCtx.beginPath();
-      bCtx.arc(lx, ly, 4.5, 0, Math.PI * 2);
+      bCtx.arc(lx, ly, 5.5, 0, Math.PI * 2);
       bCtx.fill();
       bCtx.strokeStyle = '#fff';
-      bCtx.lineWidth = 1.4;
+      bCtx.lineWidth = 1.8;
       bCtx.stroke();
     }
   }
@@ -161,33 +173,76 @@ export function createCampusMinimap(worldData, { onOpenChange } = {}) {
   let fullMapOpen = false;
   let lastPx = 0;
   let lastPz = 0;
+  let mapZoom = 1.0;
+  let panX = 0;
+  let panY = 0;
+
+  function getFullViewTransform() {
+    const cw = fullCanvas ? fullCanvas.width : 760;
+    const ch = fullCanvas ? fullCanvas.height : 1020;
+    const fitScale = Math.min((cw - 48) / MAP_W, (ch - 48) / MAP_H);
+    const totalScale = fitScale * mapZoom;
+    const maxPanX = Math.max(0, (MAP_W * totalScale - (cw - 32)) * 0.5);
+    const maxPanY = Math.max(0, (MAP_H * totalScale - (ch - 32)) * 0.5);
+    panX = Math.max(-maxPanX, Math.min(maxPanX, panX));
+    panY = Math.max(-maxPanY, Math.min(maxPanY, panY));
+    const ox = (cw - MAP_W * totalScale) * 0.5 + panX;
+    const oy = (ch - MAP_H * totalScale) * 0.5 + panY;
+    return { cw, ch, fitScale, totalScale, ox, oy };
+  }
+
+  function syncZoomLabel() {
+    if (zoomResetBtn) {
+      zoomResetBtn.textContent = `${Math.round(mapZoom * 100)}%`;
+    }
+  }
+
+  function setMapZoom(nextZoom, anchorX = null, anchorY = null) {
+    const clamped = Math.max(1.0, Math.min(5.5, nextZoom));
+    const { cw, ch, fitScale, totalScale, ox, oy } = getFullViewTransform();
+    const cx = anchorX ?? cw * 0.5;
+    const cy = anchorY ?? ch * 0.5;
+    const mapCoordX = (cx - ox) / totalScale;
+    const mapCoordY = (cy - oy) / totalScale;
+
+    mapZoom = clamped;
+    if (mapZoom <= 1.001) {
+      mapZoom = 1.0;
+      panX = 0;
+      panY = 0;
+    } else {
+      const nextScale = fitScale * mapZoom;
+      panX = cx - mapCoordX * nextScale - (cw - MAP_W * nextScale) * 0.5;
+      panY = cy - mapCoordY * nextScale - (ch - MAP_H * nextScale) * 0.5;
+    }
+    syncZoomLabel();
+    if (fullMapOpen) renderFullMap(lastPx, lastPz);
+    return mapZoom;
+  }
 
   function renderFullMap(px, pz) {
     if (!fullCtx || !fullCanvas) return;
-    const cw = fullCanvas.width;
-    const ch = fullCanvas.height;
+    const { cw, ch, totalScale, ox, oy } = getFullViewTransform();
     fullCtx.clearRect(0, 0, cw, ch);
     fullCtx.fillStyle = '#d4dcc6';
     fullCtx.fillRect(0, 0, cw, ch);
 
-    const scale = Math.min((cw - 48) / MAP_W, (ch - 48) / MAP_H);
-    const ox = (cw - MAP_W * scale) * 0.5;
-    const oy = (ch - MAP_H * scale) * 0.5;
-
     fullCtx.save();
     fullCtx.translate(ox, oy);
-    fullCtx.scale(scale, scale);
+    fullCtx.scale(totalScale, totalScale);
     fullCtx.drawImage(baseCanvas, 0, 0);
 
-    // Draw readable landmark labels on Full Map
-    fullCtx.font = `700 ${Math.round(14 / scale)}px system-ui, -apple-system, sans-serif`;
+    // Draw readable landmark labels on Full Map scaled crisply across zoom levels
+    const fontPx = Math.max(10, Math.min(15, 13.5 / Math.pow(mapZoom, 0.25)));
+    fullCtx.font = `700 ${(fontPx / totalScale).toFixed(2)}px system-ui, -apple-system, sans-serif`;
     fullCtx.textAlign = 'center';
     fullCtx.textBaseline = 'bottom';
-    for (const l of worldData.landmarks || []) {
+    for (const l of mapLandmarks) {
+      if (typeof l.x !== 'number') continue;
       const lx = toMapX(l.x);
-      const ly = toMapY(l.z) - 8 / scale;
-      fullCtx.lineWidth = 3 / scale;
-      fullCtx.strokeStyle = 'rgba(252, 249, 240, 0.92)';
+      const ly = toMapY(l.z) - 9 / totalScale;
+      fullCtx.lineWidth = 3 / totalScale;
+      fullCtx.strokeStyle = 'rgba(252, 249, 240, 0.94)';
       fullCtx.strokeText(l.name, lx, ly);
       fullCtx.fillStyle = '#331c17';
       fullCtx.fillText(l.name, lx, ly);
@@ -198,9 +253,9 @@ export function createCampusMinimap(worldData, { onOpenChange } = {}) {
     const pmy = toMapY(pz);
     fullCtx.fillStyle = '#ffcb3d';
     fullCtx.strokeStyle = '#181412';
-    fullCtx.lineWidth = 2.5 / scale;
+    fullCtx.lineWidth = 2.5 / totalScale;
     fullCtx.beginPath();
-    fullCtx.arc(pmx, pmy, 7 / scale, 0, Math.PI * 2);
+    fullCtx.arc(pmx, pmy, 7.5 / totalScale, 0, Math.PI * 2);
     fullCtx.fill();
     fullCtx.stroke();
     fullCtx.restore();
@@ -227,7 +282,7 @@ export function createCampusMinimap(worldData, { onOpenChange } = {}) {
       // Center on player & rotate so player's forward (-Z when yaw=0) points UP (-Y on canvas)
       miniCtx.translate(r, r);
       miniCtx.rotate(yaw);
-      const zoom = 1.15;
+      const zoom = 1.15 * (1.45 / PIXEL_PER_M);
       miniCtx.scale(zoom, zoom);
       miniCtx.drawImage(baseCanvas, -toMapX(px), -toMapY(pz));
       miniCtx.restore();
@@ -284,6 +339,114 @@ export function createCampusMinimap(worldData, { onOpenChange } = {}) {
     return setFullMapOpen(!fullMapOpen);
   }
 
+  function toFullCanvasXY(ev) {
+    const r = fullCanvas.getBoundingClientRect();
+    return {
+      x: ((ev.clientX - r.left) / Math.max(1, r.width)) * fullCanvas.width,
+      y: ((ev.clientY - r.top) / Math.max(1, r.height)) * fullCanvas.height,
+    };
+  }
+
+  function findPinNearCanvasXY(cx, cy) {
+    const { totalScale, ox, oy } = getFullViewTransform();
+    let best = null;
+    let bestD = 26;
+    for (const l of mapLandmarks) {
+      if (typeof l.x !== 'number') continue;
+      const sx = ox + toMapX(l.x) * totalScale;
+      const sy = oy + toMapY(l.z) * totalScale;
+      const d = Math.hypot(cx - sx, cy - sy);
+      if (d < bestD) {
+        bestD = d;
+        best = l;
+      }
+    }
+    return best;
+  }
+
+  let mapDragging = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragMoved = 0;
+  let pinchDist = 0;
+
+  fullCanvas?.addEventListener('wheel', (e) => {
+    if (!fullMapOpen) return;
+    e.preventDefault();
+    const { x, y } = toFullCanvasXY(e);
+    const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+    setMapZoom(mapZoom * factor, x, y);
+  }, { passive: false });
+
+  fullCanvas?.addEventListener('pointerdown', (e) => {
+    if (!fullMapOpen) return;
+    const { x, y } = toFullCanvasXY(e);
+    mapDragging = true;
+    dragStartX = x;
+    dragStartY = y;
+    dragMoved = 0;
+    fullCanvas.setPointerCapture?.(e.pointerId);
+  });
+
+  fullCanvas?.addEventListener('pointermove', (e) => {
+    if (!fullMapOpen) return;
+    const { x, y } = toFullCanvasXY(e);
+    if (mapDragging) {
+      const dx = x - dragStartX;
+      const dy = y - dragStartY;
+      dragMoved += Math.hypot(dx, dy);
+      dragStartX = x;
+      dragStartY = y;
+      if (mapZoom > 1.0) {
+        panX += dx;
+        panY += dy;
+        renderFullMap(lastPx, lastPz);
+      }
+      fullCanvas.style.cursor = mapZoom > 1.0 ? 'grabbing' : 'default';
+    } else {
+      const pin = findPinNearCanvasXY(x, y);
+      fullCanvas.style.cursor = pin ? 'pointer' : (mapZoom > 1.0 ? 'grab' : 'default');
+    }
+  });
+
+  fullCanvas?.addEventListener('pointerup', (e) => {
+    if (!fullMapOpen || !mapDragging) return;
+    mapDragging = false;
+    const { x, y } = toFullCanvasXY(e);
+    if (dragMoved < 7) {
+      const pin = findPinNearCanvasXY(x, y);
+      if (pin && onFastTravel) {
+        setFullMapOpen(false);
+        onFastTravel(pin);
+      }
+    }
+  });
+
+  fullCanvas?.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      pinchDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+    }
+  }, { passive: true });
+
+  fullCanvas?.addEventListener('touchmove', (e) => {
+    if (fullMapOpen && e.touches.length === 2 && pinchDist > 0) {
+      e.preventDefault();
+      const next = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      setMapZoom(mapZoom * (next / pinchDist));
+      pinchDist = next;
+    }
+  }, { passive: false });
+
+  zoomInBtn?.addEventListener('click', () => setMapZoom(mapZoom * 1.35));
+  zoomOutBtn?.addEventListener('click', () => setMapZoom(mapZoom / 1.35));
+  zoomResetBtn?.addEventListener('click', () => setMapZoom(1.0));
+
   miniWrap?.addEventListener('click', () => toggleFullMap());
   fullCloseBtn?.addEventListener('click', () => setFullMapOpen(false));
   fullModal?.addEventListener('click', (e) => {
@@ -291,16 +454,34 @@ export function createCampusMinimap(worldData, { onOpenChange } = {}) {
   });
 
   window.addEventListener('keydown', (e) => {
-    if (fullMapOpen && (e.code === 'Escape' || (e.code === 'KeyM' && !e.repeat))) {
+    if (!fullMapOpen) return;
+    if (e.code === 'Escape' || (e.code === 'KeyM' && !e.repeat)) {
       e.stopImmediatePropagation();
       setFullMapOpen(false);
+    } else if (e.code === 'Equal' || e.code === 'NumpadAdd') {
+      setMapZoom(mapZoom * 1.25);
+    } else if (e.code === 'Minus' || e.code === 'NumpadSubtract') {
+      setMapZoom(mapZoom / 1.25);
+    } else if (e.code === 'Digit0' || e.code === 'Numpad0') {
+      setMapZoom(1.0);
     }
   });
+
+  syncZoomLabel();
 
   return {
     update,
     toggleFullMap,
     setFullMapOpen,
     isFullMapOpen: () => fullMapOpen,
+    setZoom: (z) => setMapZoom(z),
+    getZoom: () => mapZoom,
+    fastTravelTo: (id) => {
+      const target = mapLandmarks.find((l) => l.id === id);
+      if (!target) return false;
+      setFullMapOpen(false);
+      onFastTravel?.(target);
+      return true;
+    },
   };
 }

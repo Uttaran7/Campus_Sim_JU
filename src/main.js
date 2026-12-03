@@ -10,8 +10,11 @@ import { createPlayerCharacter } from './player/character.js';
 import { createPlayerBicycle } from './player/bicycle.js';
 import { createPlayerController } from './player/controller.js';
 import { createAddaManager } from './gameplay/adda.js';
+import { createMinigamesManager } from './gameplay/minigames.js';
 import { createCampusMinimap } from './ui/minimap.js';
 import { createPlaceBanner } from './ui/placeBanner.js';
+import { createLandmarkPhotoModal } from './ui/landmarkPhotos.js';
+import { createCampusPassport } from './ui/passport.js';
 import { createTitleScreen } from './ui/titleScreen.js';
 import { createCharacterCustomizer } from './ui/customizer.js';
 import { createSoundscape } from './audio/soundscape.js';
@@ -25,6 +28,7 @@ const slowEl = document.getElementById('load-slow');
 const errEl = document.getElementById('load-error');
 const ctxLostEl = document.getElementById('context-lost');
 const reloadLowBtn = document.getElementById('reload-low-btn');
+const hudTopLeftEl = document.getElementById('hud-top-left');
 const hudPlaceEl = document.getElementById('hud-place');
 const hudCoordsEl = document.getElementById('hud-coords');
 const actionPillEl = document.getElementById('action-pill');
@@ -179,7 +183,40 @@ async function boot() {
   world.layers.player.add(bicycle.root);
 
   const soundscape = createSoundscape();
-  const placeBanner = createPlaceBanner();
+  const photoModal = createLandmarkPhotoModal();
+  const placeBanner = createPlaceBanner({
+    onOpenPhoto: (placeName) => {
+      controller?.releaseAllKeys();
+      photoModal.open(placeName);
+    },
+  });
+  hudTopLeftEl?.addEventListener('click', () => {
+    controller?.releaseAllKeys();
+    photoModal.open(hudPlaceEl?.textContent || 'FETSU Union Room');
+  });
+
+  const passport = createCampusPassport({
+    onUnlock: (stamp) => {
+      soundscape.playPassportStamp();
+      showPetToast(`Passport Stamp (${passport.getState().unlocked.length}/${passport.getState().total}): ${stamp.title}!`);
+    },
+  });
+
+  const minigames = createMinigamesManager({
+    soundscape,
+    onComplete: (kind, res) => {
+      if (kind === 'tt') {
+        passport.unlock('tt');
+        showPetToast(res.won ? `Won FETSU Table Tennis (${res.pScore}–${res.aiScore})!` : `Table Tennis Set (${res.pScore}–${res.aiScore})`);
+      } else if (kind === 'carrom') {
+        passport.unlock('carrom');
+        showPetToast(res.won ? `Carrom Board Winner (${res.pScore}–${res.aiScore})!` : `Carrom Board Finished (${res.pScore}–${res.aiScore})`);
+      } else if (kind === 'penalty') {
+        passport.unlock('penalty');
+        showPetToast(`Main Playground Shootout: Scored ${res.goals}/${res.total} goals!`);
+      }
+    },
+  });
   const weather = createMonsoonWeather({
     sharedUniforms,
     onThunder: () => soundscape.playThunder(),
@@ -222,7 +259,7 @@ async function boot() {
     onStart: () => {
       controller?.setTitleOrbitMode(false);
       updateHudAndPrompt(true);
-      placeBanner.show('Aurobindo Bhavan');
+      placeBanner.show('FETSU Union Room');
     },
     onOpenCustomizer: (restoreCb) => {
       customizer.open(() => {
@@ -240,6 +277,7 @@ async function boot() {
     onLighter: () => soundscape.playLighter(),
     onOpen: (spot) => {
       controller?.enterAdda(spot);
+      passport.unlock('adda');
       updateHudAndPrompt(true);
     },
     onClose: () => {
@@ -249,12 +287,38 @@ async function boot() {
   });
   world.layers.npcs.add(adda.mesh);
 
+  const FAST_TRAVEL_SPOTS = {
+    aurobindo_bhavan: { x: 24.5, z: 129.0, yaw: 0.34 },
+    fetsu_union_room: { x: -28.5, z: 79.5, yaw: -3.09 },
+    oat: { x: -100, z: -497, yaw: 2.80 },
+    green_zone: { x: -130, z: -94, yaw: 1.50 },
+    milan_da: { x: -108.4, z: -257.6, yaw: 1.38 },
+    main_playground: { x: -44.0, z: 0.0, yaw: -1.57 },
+    jheel_par: { x: 18.0, z: -158.0, yaw: -1.55 },
+    central_library: { x: -64.0, z: -182.0, yaw: 2.86 },
+    teqip: { x: -150.0, z: -162.0, yaw: 1.25 },
+    gandhi_bhavan: { x: -152.0, z: -206.0, yaw: -1.08 },
+    subarna_jayanti: { x: -190.0, z: -342.0, yaw: 1.05 },
+    blue_earth_workshop: { x: -82.0, z: -22.0, yaw: 1.08 },
+  };
+
   minimap = createCampusMinimap(world.pack.world, {
     onOpenChange: (open) => {
       if (open && document.pointerLockElement === canvas) {
         document.exitPointerLock?.();
       }
       controller?.releaseAllKeys();
+    },
+    onFastTravel: (pin) => {
+      const dest = FAST_TRAVEL_SPOTS[pin.id];
+      playerState.x = dest ? dest.x : pin.x;
+      playerState.z = dest ? dest.z : pin.z + 18;
+      playerState.yaw = dest ? dest.yaw : 0;
+      playerState.flyY = null;
+      controller?.syncAfterTeleport();
+      updateHudAndPrompt(true);
+      placeBanner.show(pin.name);
+      showPetToast(`Fast-traveled to ${pin.name}`);
     },
   });
 
@@ -275,6 +339,7 @@ async function boot() {
     const msg = world.pets.petAnimal(pet);
     if (pet.kind === 'dog') soundscape.playDogBark(false);
     else soundscape.playCatMeow(false);
+    passport.unlock('pet');
     showPetToast(msg);
     updateHudAndPrompt(true);
     return { pet: pet.name, msg };
@@ -287,6 +352,7 @@ async function boot() {
     const msg = world.pets.giveTreat(pet);
     if (pet.kind === 'dog') soundscape.playDogBark(true);
     else soundscape.playCatMeow(true);
+    passport.unlock('pet');
     showPetToast(msg);
     updateHudAndPrompt(true);
     return { pet: pet.name, msg };
@@ -295,11 +361,31 @@ async function boot() {
   function handleOatStageInteract() {
     if (!world.oatCtrl) return null;
     const dist = Math.hypot(playerState.x - world.oatCtrl.stagePos.x, playerState.z - world.oatCtrl.stagePos.z);
-    if (dist >= 9.5) return null;
+    if (dist >= 14.0) return null;
     const active = world.oatCtrl.setConcertActive(!world.oatCtrl.isConcertActive());
-    showPetToast(active ? 'OAT Acoustic Jam is live on stage!' : 'OAT stage spotlights dimmed');
+    if (active) {
+      soundscape.playCrowdCheer();
+      passport.unlock('oat');
+    }
+    showPetToast(active ? 'OAT Live Band Jam resumed!' : 'OAT Live Band paused');
     updateHudAndPrompt(true);
     return { active };
+  }
+
+  function isNearFetsuTT() {
+    return world.fetsu && Math.hypot(playerState.x - world.fetsu.ttPos.x, playerState.z - world.fetsu.ttPos.z) < 3.2;
+  }
+
+  function isNearFetsuCarrom() {
+    return world.fetsu && Math.hypot(playerState.x - world.fetsu.carromPos.x, playerState.z - world.fetsu.carromPos.z) < 3.0;
+  }
+
+  function isNearPenaltySpot() {
+    return (
+      Math.hypot(playerState.x, playerState.z - 44) < 12.0 ||
+      Math.hypot(playerState.x, playerState.z + 44) < 12.0 ||
+      Math.hypot(playerState.x + 42, playerState.z) < 10.0
+    );
   }
 
   let heldCharges = 0;
@@ -310,8 +396,12 @@ async function boot() {
     const res = kind === 'cha' ? world.snacks.serveCha(spot) : world.snacks.serveSnack(spot);
     character.setHeldItem(res.item);
     heldCharges = 3;
-    if (res.item === 'cha') soundscape.playTeaPour();
-    else soundscape.playSnackCrunch();
+    if (res.item === 'cha') {
+      soundscape.playTeaPour();
+      passport.unlock('cha');
+    } else {
+      soundscape.playSnackCrunch();
+    }
     showPetToast(res.msg);
     updateHudAndPrompt(true);
     return res;
@@ -368,7 +458,15 @@ async function boot() {
     character,
     bicycle,
     playerState,
-    isUiBlocking: () => titleScreen.isActive() || customizer.isOpen() || adda.isOpen() || minimap.isFullMapOpen(),
+    isUiBlocking: () => (
+      titleScreen.isActive() ||
+      customizer.isOpen() ||
+      adda.isOpen() ||
+      minimap.isFullMapOpen() ||
+      minigames.isOpen() ||
+      photoModal.isOpen() ||
+      passport.isOpen()
+    ),
     onInteract: () => {
       if (adda.isOpen()) {
         adda.close();
@@ -378,6 +476,21 @@ async function boot() {
         const spot = adda.findNearestSpot(playerState.x, playerState.z, 4.9);
         if (spot) {
           adda.open(spot);
+          return;
+        }
+        if (isNearFetsuTT()) {
+          controller?.releaseAllKeys();
+          minigames.openTableTennis();
+          return;
+        }
+        if (isNearFetsuCarrom()) {
+          controller?.releaseAllKeys();
+          minigames.openCarrom();
+          return;
+        }
+        if (isNearPenaltySpot()) {
+          controller?.releaseAllKeys();
+          minigames.openPenaltyShootout();
           return;
         }
         if (handleOatStageInteract()) {
@@ -487,12 +600,15 @@ async function boot() {
     if (actionPillEl) {
       const onFoot = !controller.isRiding() && !adda.isOpen();
       const nearAdda = onFoot ? adda.findNearestSpot(playerState.x, playerState.z, 4.9) : null;
-      const nearOatStage = onFoot && !nearAdda && world.oatCtrl
-        && Math.hypot(playerState.x - world.oatCtrl.stagePos.x, playerState.z - world.oatCtrl.stagePos.z) < 9.5;
-      const nearSnack = onFoot && !nearAdda && !nearOatStage
+      const nearTT = onFoot && !nearAdda && isNearFetsuTT();
+      const nearCarrom = onFoot && !nearAdda && !nearTT && isNearFetsuCarrom();
+      const nearPenalty = onFoot && !nearAdda && !nearTT && !nearCarrom && isNearPenaltySpot();
+      const nearOatStage = onFoot && !nearAdda && !nearTT && !nearCarrom && !nearPenalty && world.oatCtrl
+        && Math.hypot(playerState.x - world.oatCtrl.stagePos.x, playerState.z - world.oatCtrl.stagePos.z) < 14.0;
+      const nearSnack = onFoot && !nearAdda && !nearTT && !nearCarrom && !nearPenalty && !nearOatStage
         ? world.snacks.findNearestCounter(playerState.x, playerState.z, 4.2)
         : null;
-      const nearPet = onFoot && !nearAdda && !nearOatStage && !nearSnack
+      const nearPet = onFoot && !nearAdda && !nearTT && !nearCarrom && !nearPenalty && !nearOatStage && !nearSnack
         ? world.pets.findNearestPet(playerState.x, playerState.z, 3.8)
         : null;
       const held = character.getHeldItem();
@@ -509,14 +625,32 @@ async function boot() {
         actionPillEl.classList.remove('pet-ready');
         if (touchInteractBtn) touchInteractBtn.textContent = 'Join Adda';
         if (touchTreatBtn) touchTreatBtn.style.display = 'none';
+      } else if (nearTT) {
+        actionPillEl.textContent = 'E · Play Table Tennis (FETSU Union Room)';
+        actionPillEl.classList.add('adda-ready');
+        actionPillEl.classList.remove('pet-ready');
+        if (touchInteractBtn) touchInteractBtn.textContent = 'Play TT';
+        if (touchTreatBtn) touchTreatBtn.style.display = 'none';
+      } else if (nearCarrom) {
+        actionPillEl.textContent = 'E · Play Carrom Board (FETSU Union Room)';
+        actionPillEl.classList.add('adda-ready');
+        actionPillEl.classList.remove('pet-ready');
+        if (touchInteractBtn) touchInteractBtn.textContent = 'Carrom';
+        if (touchTreatBtn) touchTreatBtn.style.display = 'none';
+      } else if (nearPenalty) {
+        actionPillEl.textContent = 'E · Play Penalty Shootout (Main Playground)';
+        actionPillEl.classList.add('pet-ready');
+        actionPillEl.classList.remove('adda-ready');
+        if (touchInteractBtn) touchInteractBtn.textContent = 'Penalty';
+        if (touchTreatBtn) touchTreatBtn.style.display = 'none';
       } else if (nearOatStage) {
         const active = world.oatCtrl.isConcertActive();
         actionPillEl.textContent = active
-          ? 'E · Stop OAT Stage Jam · V Monsoon · M Map'
-          : 'E · Start Acoustic Stage Jam · V Monsoon · M Map';
+          ? 'E · Pause OAT Live Band · V Monsoon · M Map'
+          : 'E · Resume OAT Live Band · V Monsoon · M Map';
         actionPillEl.classList.add('adda-ready');
         actionPillEl.classList.remove('pet-ready');
-        if (touchInteractBtn) touchInteractBtn.textContent = active ? 'Stop Jam' : 'OAT Jam';
+        if (touchInteractBtn) touchInteractBtn.textContent = active ? 'Pause Band' : 'Play Band';
         if (touchTreatBtn) touchTreatBtn.style.display = 'none';
       } else if (nearSnack) {
         actionPillEl.textContent = `E · Matir Bhar Cha  ·  F · ${nearSnack.snackLabel} (${nearSnack.name})`;
@@ -573,7 +707,9 @@ async function boot() {
       lastRainApplied = rainLvl;
       applyTimeOfDay(currentHour, sharedUniforms, rainLvl);
     }
-    world.oatCtrl?.update(dt);
+    const isNightNow = sharedUniforms.uNight.value > 0.25;
+    world.oatCtrl?.update(dt, isNightNow);
+    world.fetsu.update(dt);
     world.snacks.update(dt, playerState.x, playerState.z);
     world.football.update(dt);
     world.crowd.update(dt);
@@ -584,6 +720,9 @@ async function boot() {
     const distToOat = world.oatCtrl
       ? Math.hypot(playerState.x - world.oatCtrl.stagePos.x, playerState.z - world.oatCtrl.stagePos.z)
       : 999;
+    if (distToOat < 26 && world.oatCtrl?.isConcertActive() && !titleScreen.isActive()) {
+      passport.unlock('oat');
+    }
     soundscape.setOatJam(world.oatCtrl?.isConcertActive(), distToOat);
     soundscape.update(dt, playerState.x, playerState.z, sharedUniforms.uNight.value > 0.45);
 
@@ -718,6 +857,7 @@ async function boot() {
         const res = world.snacks.serveCha(s);
         character.setHeldItem(res.item);
         heldCharges = 3;
+        passport.unlock('cha');
         showPetToast(res.msg);
         updateHudAndPrompt(true);
         renderFrame(0);
@@ -746,11 +886,22 @@ async function boot() {
       toggleOatConcert: () => {
         if (!world.oatCtrl) return false;
         const active = world.oatCtrl.setConcertActive(!world.oatCtrl.isConcertActive());
-        showPetToast(active ? 'OAT Acoustic Jam is live on stage!' : 'OAT stage spotlights dimmed');
+        showPetToast(active ? 'OAT Live Band Jam resumed!' : 'OAT Live Band paused');
         updateHudAndPrompt(true);
         renderFrame(0);
         return active;
       },
+      openTableTennis: () => minigames.openTableTennis(),
+      openCarrom: () => minigames.openCarrom(),
+      openPenaltyShootout: () => minigames.openPenaltyShootout(),
+      closeMinigame: () => minigames.close(),
+      openPhoto: (name) => photoModal.open(name || hudPlaceEl?.textContent || 'FETSU Union Room'),
+      closePhoto: () => photoModal.close(),
+      togglePassport: () => passport.toggle(),
+      getPassport: () => passport.getState(),
+      setMapZoom: (z) => minimap.setZoom(z),
+      getMapZoom: () => minimap.getZoom(),
+      fastTravel: (id) => minimap.fastTravelTo(id),
       getState: () => ({
         titleActive: titleScreen.isActive(),
         customizerOpen: customizer.isOpen(),
@@ -764,6 +915,10 @@ async function boot() {
         rainLevel: +weather.getRainLevel().toFixed(2),
         adda: adda.getState(),
         fullMap: minimap.isFullMapOpen(),
+        mapZoom: +minimap.getZoom().toFixed(2),
+        minigame: minigames.getActiveGame(),
+        photoOpen: photoModal.isOpen(),
+        passport: passport.getState(),
         place: hudPlaceEl?.textContent || '',
         actionPill: actionPillEl?.textContent || '',
       }),

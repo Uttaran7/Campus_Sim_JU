@@ -1,13 +1,64 @@
 #!/usr/bin/env node
+import http from 'node:http';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const URL = process.env.JU_URL || 'http://127.0.0.1:4173/';
 const OUT_DIR = process.env.JU_OUT_DIR || '/Users/ub/.gemini/antigravity/brain/69098f24-f680-44cb-8669-0d0fdeed8e1d/scratch';
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const CDP_PORT = 9231;
 const USER_DATA = `/tmp/ju-cdp-${process.pid}`;
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.gz': 'application/octet-stream',
+  '.bin': 'application/octet-stream',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.m4a': 'audio/mp4',
+};
+
+async function startTempServerIfNeeded(targetUrl) {
+  try {
+    const r = await fetch(targetUrl);
+    if (r.ok) return { url: targetUrl, close: async () => {} };
+  } catch {
+    // Not running — launch ephemeral in-process static server for this check
+  }
+  const server = http.createServer(async (req, res) => {
+    try {
+      const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+      const relPath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
+      const fullPath = path.resolve(ROOT, relPath);
+      if (fullPath !== ROOT && !fullPath.startsWith(ROOT + path.sep)) {
+        res.writeHead(403); res.end('Forbidden'); return;
+      }
+      const stat = await fs.stat(fullPath);
+      const target = stat.isDirectory() ? path.join(fullPath, 'index.html') : fullPath;
+      const data = await fs.readFile(target);
+      const ext = path.extname(target).toLowerCase();
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+      res.end(data);
+    } catch {
+      res.writeHead(404); res.end('Not Found');
+    }
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  return {
+    url: `http://127.0.0.1:${port}/`,
+    close: () => new Promise((resolve) => server.close(() => resolve())),
+  };
+}
 
 async function waitForJson(url, timeoutMs = 15000) {
   const start = Date.now();
@@ -79,6 +130,8 @@ async function main() {
   await fs.mkdir(OUT_DIR, { recursive: true });
   await fs.mkdir(USER_DATA, { recursive: true });
 
+  const srv = await startTempServerIfNeeded(URL);
+
   const chrome = spawn(CHROME, [
     '--headless=new',
     `--remote-debugging-port=${CDP_PORT}`,
@@ -125,11 +178,12 @@ async function main() {
       mobile: false,
     });
 
-    await cdp.send('Page.navigate', { url: URL });
+    await cdp.send('Page.navigate', { url: srv.url });
 
     const ready = await evalJs(cdp, `
       new Promise((resolve, reject) => {
-        const deadline = Date.now() + 30000;
+        const start = Date.now();
+        const deadline = start + 15000;
         const poll = () => {
           const err = document.getElementById('load-error');
           if (err && err.style.display === 'block') {
@@ -137,19 +191,26 @@ async function main() {
             return;
           }
           const c = document.getElementById('loading-curtain');
+          if (!c && Date.now() - start > 2500) {
+            reject(new Error('Missing #loading-curtain at ' + location.href + ' (is dev_server running on 4173?)'));
+            return;
+          }
           if (window.__JU_DEBUG__ && c && c.classList.contains('hidden')) {
             resolve(true);
             return;
           }
           if (Date.now() > deadline) {
-            reject(new Error('Timed out waiting for campus load'));
+            const st = document.getElementById('load-status')?.textContent || 'none';
+            reject(new Error('Timed out waiting for campus load at ' + location.href + '; status=' + st));
             return;
           }
           setTimeout(poll, 100);
         };
         poll();
       })
-    `);
+    `).catch((err) => {
+      throw new Error(`${err.message}\nConsole/Runtime errors:\n${JSON.stringify(errors, null, 2)}`);
+    });
     if (!ready) throw new Error('Scene failed to initialize');
 
     await evalJs(cdp, `new Promise(r => setTimeout(r, 550))`);
@@ -380,22 +441,118 @@ async function main() {
     const auroCartState = await evalJs(cdp, `window.__JU_DEBUG__.getState()`);
     await snap('m7_aurobindo_roll_vendor.png');
 
-    // Option 3A: OAT Interactive Acoustic Stage Jam at dusk
+    // Option 3A / Milestone 8: OAT Live Band + ~60 Vibing Audience + Phone Flashlights at nightfall (19.4h)
     const oatTest = await evalJs(cdp, `
       (() => {
-        window.__JU_DEBUG__.setHour(18.3);
-        window.__JU_DEBUG__.teleport(-100, -497, 2.80, -0.22, 10);
-        const active = window.__JU_DEBUG__.toggleOatConcert();
-        window.__JU_DEBUG__.stepFrames(12, 1/60);
-        return { active, state: window.__JU_DEBUG__.getState() };
+        window.__JU_DEBUG__.setHour(19.4);
+        window.__JU_DEBUG__.teleport(-95, -492, 2.55, -0.22, 11);
+        if (!window.__JU_DEBUG__.getState().oatConcert) {
+          window.__JU_DEBUG__.toggleOatConcert();
+        }
+        window.__JU_DEBUG__.stepFrames(18, 1/60);
+        return { active: window.__JU_DEBUG__.getState().oatConcert, state: window.__JU_DEBUG__.getState() };
       })()
     `);
-    await snap('m6_oat_concert.png');
+    await snap('m8_oat_live_band.png');
+
+    // Milestone 8A: Spawn right outside FETSU Union Room & Aurobindo South Front (true Gate 1 facade)
+    await evalJs(cdp, `
+      window.__JU_DEBUG__.setHour(16.0);
+      window.__JU_DEBUG__.teleport(${spawnInfo.x}, ${spawnInfo.z}, ${spawnInfo.yaw}, 0.10, null);
+      window.__JU_DEBUG__.stepFrames(6, 1/60);
+    `);
+    await snap('m8_spawn_fetsu.png');
+
+    await evalJs(cdp, `
+      window.__JU_DEBUG__.teleport(17.5, 130.5, 0.26, 0.04, null);
+      window.__JU_DEBUG__.stepFrames(6, 1/60);
+    `);
+    const auroFrontState = await evalJs(cdp, `window.__JU_DEBUG__.getState()`);
+    await snap('m8_aurobindo_south_front.png');
+
+    // Milestone 8B: Walk inside FETSU Union Room & verify TT/Carrom interior + prompt
+    const fetsuTest = await evalJs(cdp, `
+      (() => {
+        // Walk from outside entrance straight through 4.4m open doorway
+        window.__JU_DEBUG__.teleport(-30.2, 87.2, -3.11, 0.10, null);
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW' }));
+        window.__JU_DEBUG__.stepFrames(28, 1/60);
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW' }));
+        const insidePos = window.__JU_DEBUG__.info();
+        return { insidePos, state: window.__JU_DEBUG__.getState() };
+      })()
+    `);
+    await snap('m8_fetsu_interior.png');
+
+    const fetsuPromptCheck = await evalJs(cdp, `
+      (() => {
+        window.__JU_DEBUG__.teleport(-31.7, 91.6, 1.2, 0.1, null);
+        window.__JU_DEBUG__.stepFrames(4, 1/60);
+        const ttPrompt = window.__JU_DEBUG__.getState().actionPill;
+        window.__JU_DEBUG__.teleport(-26.4, 91.6, -1.2, 0.1, null);
+        window.__JU_DEBUG__.stepFrames(4, 1/60);
+        const carromPrompt = window.__JU_DEBUG__.getState().actionPill;
+        return { ttPrompt, carromPrompt };
+      })()
+    `);
+
+    // Milestone 8C: Mini-Games (Table Tennis, Carrom, Penalty Shootout)
+    await evalJs(cdp, `window.__JU_DEBUG__.openTableTennis();`);
+    await evalJs(cdp, `new Promise(r => setTimeout(r, 120))`);
+    const ttState = await evalJs(cdp, `window.__JU_DEBUG__.getState().minigame`);
+    await snap('m8_minigame_tt.png');
+    await evalJs(cdp, `window.__JU_DEBUG__.closeMinigame();`);
+
+    await evalJs(cdp, `window.__JU_DEBUG__.openCarrom();`);
+    await evalJs(cdp, `new Promise(r => setTimeout(r, 120))`);
+    const carromState = await evalJs(cdp, `window.__JU_DEBUG__.getState().minigame`);
+    await snap('m8_minigame_carrom.png');
+    await evalJs(cdp, `window.__JU_DEBUG__.closeMinigame();`);
+
+    await evalJs(cdp, `window.__JU_DEBUG__.openPenaltyShootout();`);
+    await evalJs(cdp, `new Promise(r => setTimeout(r, 120))`);
+    const penaltyState = await evalJs(cdp, `window.__JU_DEBUG__.getState().minigame`);
+    await snap('m8_minigame_penalty.png');
+    await evalJs(cdp, `window.__JU_DEBUG__.closeMinigame();`);
+
+    // Milestone 8D: Full Map Wheel Zoom + Fast Travel + Landmark Photo Postcard + Passport
+    const mapZoomTest = await evalJs(cdp, `
+      (() => {
+        window.__JU_DEBUG__.toggleFullMap();
+        const c = document.getElementById('fullmap-canvas');
+        const r = c.getBoundingClientRect();
+        for (let i = 0; i < 5; i++) {
+          c.dispatchEvent(new WheelEvent('wheel', {
+            deltaY: -120,
+            clientX: r.left + r.width * 0.5,
+            clientY: r.top + r.height * 0.5,
+            bubbles: true,
+            cancelable: true,
+          }));
+        }
+        return { zoomAfterWheel: window.__JU_DEBUG__.getMapZoom(), state: window.__JU_DEBUG__.getState() };
+      })()
+    `);
+    await snap('m8_fullmap_zoom.png');
+
+    const fastTravelRes = await evalJs(cdp, `
+      (() => {
+        const ok = window.__JU_DEBUG__.fastTravel('oat');
+        window.__JU_DEBUG__.stepFrames(4, 1/60);
+        return { ok, placeAfter: window.__JU_DEBUG__.getState().place, mapOpenAfter: window.__JU_DEBUG__.getState().fullMap };
+      })()
+    `);
+
+    await evalJs(cdp, `window.__JU_DEBUG__.openPhoto('Aurobindo Bhavan');`);
+    const photoState = await evalJs(cdp, `window.__JU_DEBUG__.getState().photoOpen`);
+    await snap('m8_photo_postcard.png');
+    await evalJs(cdp, `window.__JU_DEBUG__.closePhoto();`);
+    const passportRes = await evalJs(cdp, `window.__JU_DEBUG__.getPassport()`);
 
     // Option 3B: Kalbaishakhi Monsoon storm sky, rain streaks, and GPU perf benchmark
     await evalJs(cdp, `
       window.__JU_DEBUG__.setHour(16.0);
-      window.__JU_DEBUG__.teleport(-25, 62.5, -2.643, 0.22, null);
+      window.__JU_DEBUG__.teleport(${spawnInfo.x}, ${spawnInfo.z}, ${spawnInfo.yaw}, 0.22, null);
       window.__JU_DEBUG__.setMonsoon(true);
       window.__JU_DEBUG__.stepFrames(6, 1/60);
     `);
@@ -421,6 +578,14 @@ async function main() {
       chaTest,
       auroCartState,
       oatTest,
+      auroFrontState,
+      fetsuTest,
+      fetsuPromptCheck,
+      minigamesChecked: { ttState, carromState, penaltyState },
+      mapZoomTest,
+      fastTravelRes,
+      photoState,
+      passportRes,
       monsoonState,
       monsoonBench,
       errors,
@@ -429,6 +594,7 @@ async function main() {
   } finally {
     cdp?.close();
     chrome.kill('SIGTERM');
+    await srv.close().catch(() => {});
     await fs.rm(USER_DATA, { recursive: true, force: true }).catch(() => {});
   }
 }

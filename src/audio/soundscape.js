@@ -377,37 +377,154 @@ export function createSoundscape() {
     if (!ctx || !master || gainScale <= 0.02) return;
     const t = ctx.currentTime;
     for (let i = 0; i < chordNotes.length; i++) {
-      const start = t + i * 0.065;
+      const start = t + i * 0.045;
       const osc = ctx.createOscillator();
       const lp = ctx.createBiquadFilter();
       const g = ctx.createGain();
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(chordNotes[i], start);
       lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(1400, start);
-      lp.frequency.exponentialRampToValueAtTime(420, start + 0.85);
-      const amp = 0.065 * gainScale;
+      lp.frequency.setValueAtTime(1600, start);
+      lp.frequency.exponentialRampToValueAtTime(440, start + 0.72);
+      const amp = 0.068 * gainScale;
       g.gain.setValueAtTime(0.001, start);
-      g.gain.linearRampToValueAtTime(amp, start + 0.025);
-      g.gain.exponentialRampToValueAtTime(0.001, start + 0.92);
+      g.gain.linearRampToValueAtTime(amp, start + 0.018);
+      g.gain.exponentialRampToValueAtTime(0.001, start + 0.78);
       osc.connect(lp);
       lp.connect(g);
       g.connect(master);
       osc.start(start);
-      osc.stop(start + 0.95);
+      osc.stop(start + 0.82);
     }
   }
 
-  function setOatJam(active, distToOat = 100) {
-    oatJamActive = !!active;
-    oatJamGainScale = oatJamActive ? Math.max(0, 1 - distToOat / 85) : 0;
+  function playBassNote(freq, gainScale) {
+    if (!ctx || !master || gainScale <= 0.02) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const lp = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, t);
+    lp.type = 'lowpass';
+    lp.frequency.value = 340;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.095 * gainScale, t + 0.018);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+    osc.connect(lp);
+    lp.connect(g);
+    g.connect(master);
+    osc.start(t);
+    osc.stop(t + 0.36);
   }
 
-  const OAT_CHORDS = [
-    [220.0, 261.63, 329.63, 440.0], // Am
-    [174.61, 220.0, 261.63, 349.23], // F
-    [196.0, 261.63, 329.63, 392.0], // C
-    [196.0, 246.94, 293.66, 392.0], // G
+  function playCajonHit(isKick, gainScale) {
+    if (!ctx || !master || gainScale <= 0.02) return;
+    const t = ctx.currentTime;
+    if (isKick) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(112, t);
+      osc.frequency.exponentialRampToValueAtTime(52, t + 0.14);
+      g.gain.setValueAtTime(0.11 * gainScale, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+      osc.connect(g);
+      g.connect(master);
+      osc.start(t);
+      osc.stop(t + 0.19);
+    } else if (noiseBuffer) {
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1450;
+      bp.Q.value = 1.6;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.09 * gainScale, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(master);
+      src.start(t);
+      src.stop(t + 0.09);
+    }
+  }
+
+  function playCrowdCheer() {
+    if (!ensureStarted() || !ctx || !noiseBuffer || muted) return;
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1050;
+    bp.Q.value = 0.85;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.18, t + 0.25);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 1.35);
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(master);
+    src.start(t);
+    src.stop(t + 1.4);
+  }
+
+  function playShortTone(f0, f1, dur, gain, type = 'sine') {
+    if (!ensureStarted() || !ctx || muted) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(25, f1), t + dur);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+    osc.connect(g);
+    g.connect(master);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  const playPaddleHit = () => playShortTone(680, 390, 0.06, 0.14, 'triangle');
+  const playTableBounce = () => playShortTone(920, 520, 0.045, 0.09, 'sine');
+  const playCarromClack = () => playShortTone(1150, 420, 0.055, 0.14, 'triangle');
+  const playPocketDrop = () => playShortTone(320, 140, 0.14, 0.16, 'sine');
+  const playKickBall = () => playShortTone(145, 48, 0.14, 0.22, 'sine');
+  const playGoalCheer = () => {
+    playShortTone(523.25, 659.25, 0.22, 0.15, 'triangle');
+    playCrowdCheer();
+  };
+  const playPassportStamp = () => {
+    if (!ensureStarted() || !ctx || muted) return;
+    const t = ctx.currentTime;
+    [523.25, 659.25, 783.99].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t + idx * 0.07);
+      g.gain.setValueAtTime(0.11, t + idx * 0.07);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + idx * 0.07 + 0.22);
+      osc.connect(g);
+      g.connect(master);
+      osc.start(t + idx * 0.07);
+      osc.stop(t + idx * 0.07 + 0.24);
+    });
+  };
+
+  function setOatJam(active, distToOat = 100) {
+    oatJamActive = !!active;
+    oatJamGainScale = oatJamActive ? Math.max(0, 1 - distToOat / 95) : 0;
+  }
+
+  const OAT_BAND = [
+    { bass: 110.0, chord: [220.0, 261.63, 329.63, 440.0] },  // Am
+    { bass: 87.31, chord: [174.61, 220.0, 261.63, 349.23] }, // F
+    { bass: 130.81, chord: [196.0, 261.63, 329.63, 392.0] }, // C
+    { bass: 98.0, chord: [196.0, 246.94, 293.66, 392.0] },   // G
+    { bass: 146.83, chord: [220.0, 293.66, 349.23, 440.0] }, // Dm
+    { bass: 82.41, chord: [164.81, 207.65, 246.94, 329.63] },// E7
   ];
 
   function setCrowdLevel(level) {
@@ -431,8 +548,20 @@ export function createSoundscape() {
     if (oatJamActive && oatJamGainScale > 0.02) {
       oatJamTimer -= dt;
       if (oatJamTimer <= 0) {
-        oatJamTimer = 0.95;
-        playGuitarChord(OAT_CHORDS[oatChordIdx % OAT_CHORDS.length], oatJamGainScale);
+        oatJamTimer = 0.278; // 108 BPM eighth-note live band step
+        const step = oatChordIdx % 8;
+        const bar = Math.floor(oatChordIdx / 8) % OAT_BAND.length;
+        const harmony = OAT_BAND[bar];
+        if (step === 0) {
+          playGuitarChord(harmony.chord, oatJamGainScale);
+          playBassNote(harmony.bass, oatJamGainScale);
+          playCajonHit(true, oatJamGainScale);
+        } else if (step === 2 || step === 6) {
+          playCajonHit(false, oatJamGainScale);
+        } else if (step === 3 || step === 4) {
+          playBassNote(harmony.bass * 1.5, oatJamGainScale * 0.8);
+          if (step === 4) playCajonHit(true, oatJamGainScale * 0.85);
+        }
         oatChordIdx++;
       }
     } else {
@@ -460,6 +589,14 @@ export function createSoundscape() {
     setCrowdLevel,
     getCrowdLevel: () => crowdLevel,
     setOatJam,
+    playCrowdCheer,
+    playPaddleHit,
+    playTableBounce,
+    playCarromClack,
+    playPocketDrop,
+    playKickBall,
+    playGoalCheer,
+    playPassportStamp,
     update,
   };
 }

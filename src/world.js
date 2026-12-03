@@ -16,6 +16,7 @@ import { buildGandhiBhavan } from './landmarks/gandhiBhavan.js';
 import { buildBlueEarthWorkshop } from './landmarks/blueEarth.js';
 import { buildOatAmphitheatre } from './landmarks/oat.js';
 import { buildCampusZones } from './landmarks/campusZones.js';
+import { buildFetsuUnionRoom } from './landmarks/fetsuUnionRoom.js';
 import { createCampusSnacks } from './gameplay/snacks.js';
 import { buildParkedBicycles } from './player/bicycle.js';
 import { createFootballMatch } from './world/football.js';
@@ -97,6 +98,8 @@ export async function createWorld({ scene, sharedUniforms, quality, onProgress }
     layers.landmarks.add(oatCtrl.group);
   }
   layers.landmarks.add(buildCampusZones({ terrain, sharedUniforms, toonMat: actorToonMat }).group);
+  const fetsu = buildFetsuUnionRoom({ terrain, sharedUniforms, toonMat: actorToonMat });
+  layers.landmarks.add(fetsu.group);
   const snacks = createCampusSnacks({ terrain, sharedUniforms, toonMat: actorToonMat });
   layers.landmarks.add(snacks.group);
 
@@ -130,13 +133,16 @@ export async function createWorld({ scene, sharedUniforms, quality, onProgress }
 
   onProgress(0.98, 'Indexing campus walls & road life...');
   await nextFrame();
-  const collision = createCollisionIndex(pack.world.buildings, pack.world.campusBoundary);
+  const collision = createCollisionIndex(pack.world.buildings, pack.world.campusBoundary, fetsu.wallPolygons);
 
   const pedestrians = createCampusPedestrians({ pack, terrain, toonMat: actorToonMat });
   layers.npcs.add(pedestrians.group);
 
   const pets = createCampusPets({ terrain, collision, toonMat: actorToonMat });
   layers.npcs.add(pets.group);
+
+  // Override spawn to FETSU Union Room entrance facing doorway & adjacent Aurobindo Bhavan
+  const fetsuSpawn = { x: -28.5, z: 79.5, yaw: -3.09 };
 
   const worldMeta = {
     campusId: pack.world.campusId || CAMPUS_ID,
@@ -149,12 +155,16 @@ export async function createWorld({ scene, sharedUniforms, quality, onProgress }
     pedestrians: pedestrians.count,
     pets: pets.count,
     vendors: snacks.vendorCount,
+    fetsuNpcs: fetsu.npcCount,
+    oatAudience: oatCtrl ? oatCtrl.audienceCount + oatCtrl.bandCount : 0,
     aurobindoStats: auro.stats,
     chunks: buildingsResult.chunkCount,
     packBytes: pack.manifest?.totalCompressedBytes || 0,
   };
 
   function resolvePlaceName(x, z) {
+    if (Math.hypot(x + 29.2, z - 92.2) < 12.5) return 'FETSU Union Room';
+    if (Math.hypot(x + 113.8, z + 258.5) < 11.5) return 'Milan Da Canteen';
     let best = null;
     let bestScore = Infinity;
     for (const lm of pack.world.landmarks) {
@@ -194,10 +204,11 @@ export async function createWorld({ scene, sharedUniforms, quality, onProgress }
     pedestrians,
     pets,
     oatCtrl,
+    fetsu,
     snacks,
     actorToonMat,
     worldMeta,
-    spawn: pack.world.spawn,
+    spawn: fetsuSpawn,
     resolvePlaceName,
   };
 }

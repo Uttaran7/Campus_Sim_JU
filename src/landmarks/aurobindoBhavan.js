@@ -160,14 +160,12 @@ function createSignboardMesh(cx, cz, angleRad, sharedUniforms) {
     `,
   });
 
-  // Signboard hangs above central portico drive-through bay facing north (-v)
+  // Signboard hangs above central portico drive-through bay facing south (+v, toward Gate 1)
   const geo = new THREE.PlaneGeometry(5.6, 1.15);
-  // Plane defaults facing +Z; flip 180 deg to face -v (north)
-  geo.rotateY(Math.PI);
   const rootMat = new THREE.Matrix4()
     .makeRotationY(-angleRad)
     .setPosition(cx, 0, cz);
-  const localMat = new THREE.Matrix4().makeTranslation(10.6, 4.92, -13.95);
+  const localMat = new THREE.Matrix4().makeTranslation(10.6, 4.92, 20.55);
   geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(rootMat, localMat));
 
   const mesh = new THREE.Mesh(geo, mat);
@@ -217,18 +215,18 @@ export function buildAurobindoBhavan(sharedUniforms) {
   // Roof slab cap
   b.box(6.0, 12.6, 3.3, 84.5, 0.3, 14.5, '#8a6f59');
 
-  // 2. North (-v = -4.2) and South (+v = +10.8) triple-storey colonnaded verandahs
+  // 2. North (-v = -4.2) and South (+v = +10.8, front Gate 1 face) triple-storey colonnaded verandahs
   for (const faceV of [-4.2, 10.8]) {
     const outSign = faceV < 0 ? -1 : 1;
-    // Skip central portico gap on north face (u = +3.5..+17.5)
+    // Skip central portico gap on south front face (u = +3.5..+17.5)
     for (let u = -29.0; u <= 43.0; u += 4.5) {
-      if (faceV < 0 && u >= 3.5 && u <= 17.5) continue;
+      if (faceV > 0 && u >= 3.5 && u <= 17.5) continue;
 
       // Ground floor arched arcade piers + semi-circular maroon arch hoods
       b.box(u, 2.1, faceV, 0.68, 4.1, 0.72, CREAM_BASE);
       b.box(u, 0.35, faceV, 0.78, 0.55, 0.82, MAROON);
       b.box(u, 3.35, faceV, 0.76, 0.22, 0.80, MAROON);
-      if (u + 4.5 <= 43.5 && !(faceV < 0 && u + 4.5 >= 3.5 && u <= 17.5)) {
+      if (u + 4.5 <= 43.5 && !(faceV > 0 && u + 4.5 >= 3.5 && u <= 17.5)) {
         b.archHeader(u + 2.25, 2.55, faceV, 4.2, 0.55, 1.55, CREAM_MID);
         b.box(u + 2.25, 3.92, faceV + outSign * 0.14, 4.35, 0.16, 0.20, MAROON);
       }
@@ -245,7 +243,7 @@ export function buildAurobindoBhavan(sharedUniforms) {
 
     // Balustrade rails & pierced balusters on 2nd & 3rd floor verandahs
     for (const balY of [4.85, 8.95]) {
-      if (faceV < 0) {
+      if (faceV > 0) {
         b.box(-13.0, balY + 0.35, faceV, 33.0, 0.12, 0.24, CREAM_TOP);
         b.box(31.0, balY + 0.35, faceV, 27.0, 0.12, 0.24, CREAM_TOP);
         for (let bu = -28.0; bu <= 42.5; bu += 1.5) {
@@ -260,55 +258,55 @@ export function buildAurobindoBhavan(sharedUniforms) {
     b.box(6.0, 13.15, faceV, 78.0, 0.58, 0.26, CREAM_TOP);
   }
 
-  // 3. Projecting Central Drive-Through Portico (u = +4.6 .. +16.6, v = -13.6 .. -4.2)
+  // 3. Projecting Central Drive-Through Portico on South front (+v = +10.8 .. +20.2, matching OSM footprint)
   const pu = 10.6;
-  b.box(pu, 0.06, -9.2, 13.6, 0.12, 10.4, PAVING_WARM); // driveway floor pad
+  b.box(pu, 0.06, 15.8, 13.6, 0.12, 10.4, PAVING_WARM); // driveway floor pad
   // Portico corner & front paired pillars
   for (const su of [5.1, 6.2, 15.0, 16.1]) {
-    for (const sv of [-13.2, -8.8, -4.6]) {
+    for (const sv of [11.2, 15.4, 19.8]) {
       b.box(su, 2.2, sv, 0.68, 4.3, 0.68, CREAM_BASE);
       b.box(su, 0.42, sv, 0.78, 0.72, 0.78, MAROON);
       b.box(su, 4.05, sv, 0.76, 0.24, 0.76, MAROON);
     }
   }
-  // Portico 1st-floor cornice & 2nd-floor enclosure (v = -13.5 .. -4.2, y = 4.35 .. 9.1)
-  b.box(pu, 4.45, -8.9, 12.6, 0.38, 9.8, MAROON);
-  b.box(pu, 4.72, -8.9, 12.8, 0.24, 10.0, CREAM_MID);
-  b.box(pu, 6.85, -8.9, 12.0, 4.1, 9.2, CREAM_MID);
+  // Portico 1st-floor cornice & 2nd-floor enclosure (v = +10.8 .. +20.1, y = 4.35 .. 9.1)
+  b.box(pu, 4.45, 15.5, 12.6, 0.38, 9.8, MAROON);
+  b.box(pu, 4.72, 15.5, 12.8, 0.24, 10.0, CREAM_MID);
+  b.box(pu, 6.85, 15.5, 12.0, 4.1, 9.2, CREAM_MID);
 
-  // Portico 2nd floor front pilasters, 3 shuttered windows & sloped maroon chajja sunshades (auro_0.jpg)
+  // Portico 2nd floor front pilasters, 3 shuttered windows & sloped maroon chajja sunshades (Gate 1 front)
   for (const wu of [7.1, 10.6, 14.1]) {
     const isLitPortico = wu === 10.6 ? 0.55 : 0.30;
-    b.box(wu, 6.8, -13.52, 1.85, 2.35, 0.22, SHUTTER_SAGE, 0, 0, isLitPortico);
-    b.box(wu, 6.8, -13.48, 2.02, 2.52, 0.14, CREAM_TOP);
+    b.box(wu, 6.8, 20.12, 1.85, 2.35, 0.22, SHUTTER_SAGE, 0, 0, isLitPortico);
+    b.box(wu, 6.8, 20.08, 2.02, 2.52, 0.14, CREAM_TOP);
     // Window cross-mullions
-    b.box(wu, 6.8, -13.64, 0.08, 2.35, 0.06, CREAM_TOP);
-    b.box(wu, 6.8, -13.64, 1.85, 0.08, 0.06, CREAM_TOP);
+    b.box(wu, 6.8, 20.24, 0.08, 2.35, 0.06, CREAM_TOP);
+    b.box(wu, 6.8, 20.24, 1.85, 0.08, 0.06, CREAM_TOP);
     // Projecting sloped chajja canopy above window
-    b.box(wu, 8.15, -13.95, 2.45, 0.16, 0.88, MAROON, 0, 0.32);
+    b.box(wu, 8.15, 20.55, 2.45, 0.16, 0.88, MAROON, 0, 0.28);
     // Circular medallion plaque above chajja
-    b.cyl(wu, 8.72, -13.56, 0.34, 0.34, 0.16, 10, MAROON);
+    b.cyl(wu, 8.72, 20.16, 0.34, 0.34, 0.16, 10, MAROON);
   }
   for (const pilU of [5.0, 8.85, 12.35, 16.2]) {
-    b.box(pilU, 6.85, -13.55, 0.55, 4.1, 0.35, CREAM_TOP);
-    b.box(pilU, 5.15, -13.60, 0.65, 0.30, 0.42, MAROON);
-    b.box(pilU, 8.60, -13.60, 0.65, 0.28, 0.42, MAROON);
+    b.box(pilU, 6.85, 20.15, 0.55, 4.1, 0.35, CREAM_TOP);
+    b.box(pilU, 5.15, 20.20, 0.65, 0.30, 0.42, MAROON);
+    b.box(pilU, 8.60, 20.20, 0.65, 0.28, 0.42, MAROON);
   }
   // Portico side windows + chajjas
   for (const sideU of [4.55, 16.65]) {
-    b.box(sideU, 6.8, -9.0, 0.22, 2.35, 2.4, SHUTTER_SAGE);
-    b.box(sideU + (sideU < pu ? -0.42 : 0.42), 8.15, -9.0, 0.85, 0.16, 2.8, MAROON, 0, 0);
+    b.box(sideU, 6.8, 15.6, 0.22, 2.35, 2.4, SHUTTER_SAGE);
+    b.box(sideU + (sideU < pu ? -0.42 : 0.42), 8.15, 15.6, 0.85, 0.16, 2.8, MAROON, 0, 0);
   }
   // Portico top cornice & balustrade crown
-  b.box(pu, 9.05, -8.9, 12.8, 0.32, 10.0, MAROON);
-  b.box(pu, 9.32, -8.9, 13.0, 0.24, 10.2, CREAM_TOP);
-  b.box(pu, 9.85, -13.45, 12.4, 0.72, 0.30, CREAM_TOP);
-  b.box(pu, 10.25, -13.45, 12.6, 0.16, 0.36, MAROON);
+  b.box(pu, 9.05, 15.5, 12.8, 0.32, 10.0, MAROON);
+  b.box(pu, 9.32, 15.5, 13.0, 0.24, 10.2, CREAM_TOP);
+  b.box(pu, 9.85, 20.05, 12.4, 0.72, 0.30, CREAM_TOP);
+  b.box(pu, 10.25, 20.05, 12.6, 0.16, 0.36, MAROON);
 
   // Flanking front entry steps beside portico
   for (const stepU of [1.8, 19.4]) {
-    b.box(stepU, 0.15, -6.2, 4.2, 0.30, 2.8, CREAM_BASE);
-    b.box(stepU, 0.35, -5.3, 4.2, 0.30, 1.4, MAROON);
+    b.box(stepU, 0.15, 12.8, 4.2, 0.30, 2.8, CREAM_BASE);
+    b.box(stepU, 0.35, 11.9, 4.2, 0.30, 1.4, MAROON);
   }
 
   // 4. Twin Square Corner Towers (West Wing + East Wing, rising to 17.8m with pyramidal maroon roofs & iron cresting)
@@ -355,18 +353,18 @@ export function buildAurobindoBhavan(sharedUniforms) {
     b.box(tw.tu, 18.88, tw.tv + 1.2, 2.5, 0.08, 0.08, IRON_DARK);
   }
 
-  // 5. Rear South Wing (+v = +10.8 .. +18.8, u = +3.5 .. +17.9)
-  b.box(10.7, 6.2, 14.8, 14.2, 12.4, 8.2, CREAM_MID);
-  b.box(10.7, 12.4, 14.8, 14.6, 0.32, 8.6, MAROON);
-  b.box(10.7, 8.4, 14.8, 14.5, 0.26, 8.5, MAROON);
-  b.box(10.7, 4.2, 14.8, 14.5, 0.26, 8.5, MAROON);
+  // 5. Rear North Service Wing (-v = -9.6 .. -4.2, u = +3.5 .. +17.9, clear of Aahar Canteen)
+  b.box(10.7, 6.2, -6.9, 14.0, 12.4, 5.4, CREAM_MID);
+  b.box(10.7, 12.4, -6.9, 14.4, 0.32, 5.8, MAROON);
+  b.box(10.7, 8.4, -6.9, 14.3, 0.26, 5.7, MAROON);
+  b.box(10.7, 4.2, -6.9, 14.3, 0.26, 5.7, MAROON);
 
-  // 6. Clipped Front Hedges & Silver Flagpole (auro_0.jpg)
-  b.box(-14.0, 0.45, -16.5, 22.0, 0.9, 1.3, HEDGE_GREEN);
-  b.box(31.0, 0.45, -16.5, 22.0, 0.9, 1.3, HEDGE_GREEN);
-  b.box(22.5, 0.35, -19.2, 1.6, 0.70, 1.6, CREAM_TOP);
-  b.box(22.5, 0.12, -19.2, 2.2, 0.24, 2.2, MAROON);
-  b.cyl(22.5, 6.5, -19.2, 0.05, 0.09, 12.4, 8, '#d4dad8');
+  // 6. Clipped South Front Hedges & Silver Flagpole (facing Gate 1)
+  b.box(-14.0, 0.45, 23.1, 22.0, 0.9, 1.3, HEDGE_GREEN);
+  b.box(31.0, 0.45, 23.1, 22.0, 0.9, 1.3, HEDGE_GREEN);
+  b.box(22.5, 0.35, 25.6, 1.6, 0.70, 1.6, CREAM_TOP);
+  b.box(22.5, 0.12, 25.6, 2.2, 0.24, 2.2, MAROON);
+  b.cyl(22.5, 6.5, 25.6, 0.05, 0.09, 12.4, 8, '#d4dad8');
 
   const mainGeo = b.finalize();
   const mainMesh = new THREE.Mesh(mainGeo, createSimpleToonMaterial(sharedUniforms, { useEmissive: true, verticalShade: true }));

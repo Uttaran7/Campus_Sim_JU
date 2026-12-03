@@ -154,7 +154,10 @@
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       max-width: min(380px, 64vw);
+      pointer-events: auto;
+      cursor: pointer;
     }
+    #hud-top-left:hover { border: 1px solid rgba(255, 198, 108, 0.45); padding: 8px 12px; }
     .hud-crest {
       width: 34px;
       height: 34px;
@@ -211,7 +214,7 @@
       font-size: 12px;
       color: var(--ink-muted);
     }
-    #weather-btn, #audio-btn, #avatar-btn {
+    #passport-btn, #weather-btn, #audio-btn, #avatar-btn {
       appearance: none;
       border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 8px;
@@ -222,7 +225,7 @@
       padding: 4px 8px;
       cursor: pointer;
     }
-    #weather-btn:hover, #audio-btn:hover, #avatar-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    #passport-btn:hover, #weather-btn:hover, #audio-btn:hover, #avatar-btn:hover { background: rgba(255, 255, 255, 0.2); }
     #weather-btn.monsoon {
       background: rgba(74, 114, 168, 0.45);
       border-color: rgba(148, 198, 255, 0.65);
@@ -468,7 +471,7 @@
 
     #place-banner {
       position: absolute;
-      top: max(16px, env(safe-area-inset-top));
+      top: max(64px, calc(env(safe-area-inset-top) + 54px));
       left: 50%;
       transform: translate(-50%, -18px);
       opacity: 0;
@@ -484,7 +487,10 @@
     #place-banner.visible {
       opacity: 1;
       transform: translate(-50%, 0);
+      pointer-events: auto;
+      cursor: pointer;
     }
+    #place-banner.visible:hover { border-color: rgba(255, 210, 125, 0.85); }
     #place-banner-title {
       font-family: Georgia, "Times New Roman", serif;
       font-size: 15px;
@@ -699,22 +705,159 @@
       font-size: 14px;
       color: #f6efe2;
     }
-    #fullmap-close-btn {
+    .fullmap-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .map-zoom-btn, #fullmap-close-btn {
       appearance: none;
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.1);
       color: #fff;
       border-radius: 8px;
-      padding: 5px 11px;
+      padding: 5px 10px;
       font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
+    }
+    .map-zoom-btn:hover, #fullmap-close-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .fullmap-sub {
+      margin: 0 0 6px;
+      font-size: 11.5px;
+      color: #cabda8;
     }
     #fullmap-canvas {
       max-width: min(86vw, 680px);
-      max-height: 78vh;
+      max-height: 75vh;
       border-radius: 8px;
       background: #d4dcc6;
+      touch-action: none;
     }
+
+    #passport-panel {
+      position: fixed;
+      top: max(58px, calc(env(safe-area-inset-top) + 48px));
+      right: max(12px, env(safe-area-inset-right));
+      z-index: 22;
+      width: min(310px, calc(100vw - 24px));
+      max-height: 74vh;
+      overflow-y: auto;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(20, 17, 14, 0.94);
+      border: 1px solid rgba(224, 159, 62, 0.42);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(10px);
+      display: none;
+    }
+    #passport-panel.open { display: block; }
+    .passport-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .passport-head h3 { margin: 0; font-size: 14px; color: #f8efe0; }
+    #passport-close-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border-radius: 7px;
+      padding: 3px 9px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    #passport-summary { font-size: 11.5px; color: var(--accent); margin-bottom: 8px; font-weight: 600; }
+    #passport-list { display: flex; flex-direction: column; gap: 6px; }
+    .passport-item {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .passport-item.done {
+      background: rgba(74, 128, 72, 0.22);
+      border-color: rgba(132, 212, 126, 0.45);
+    }
+    .passport-check { font-size: 13px; font-weight: 800; color: #a8b2a4; line-height: 1.2; }
+    .passport-item.done .passport-check { color: #96ec8c; }
+    .passport-title { font-size: 12.5px; font-weight: 700; color: #f4ebd9; }
+    .passport-detail { font-size: 11px; color: #cbbda7; margin-top: 1px; }
+
+    #minigame-modal, #photo-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 28;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(14, 12, 10, 0.84);
+      backdrop-filter: blur(7px);
+    }
+    #minigame-modal.open, #photo-modal.open { display: flex; }
+    .modal-card {
+      background: #1d1915;
+      border: 1px solid rgba(224, 159, 62, 0.42);
+      border-radius: 16px;
+      padding: 14px 16px;
+      max-width: min(94vw, 620px);
+      width: auto;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+      color: #f4ece0;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .modal-head h3 { margin: 0; font-size: 15px; color: #f8efe0; }
+    #minigame-score { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+    #minigame-canvas {
+      display: block;
+      max-width: 88vw;
+      max-height: 68vh;
+      border-radius: 10px;
+      background: #161310;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    #minigame-hint { font-size: 11.5px; color: #cfc2ad; margin-top: 8px; text-align: center; }
+
+    .photo-card { max-width: min(92vw, 520px); width: 100%; }
+    #photo-bn { font-size: 18px; font-weight: 700; color: var(--accent); font-family: "Noto Serif Bengali", Georgia, serif; }
+    #photo-sub { font-size: 12px; color: #d5c7b2; margin-bottom: 10px; }
+    #photo-img {
+      width: 100%;
+      max-height: 52vh;
+      object-fit: cover;
+      border-radius: 10px;
+      display: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    #photo-empty {
+      height: 210px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 25%, rgba(164, 48, 36, 0.35), rgba(32, 26, 22, 0.92));
+      border: 1px dashed rgba(224, 159, 62, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      gap: 6px;
+    }
+    #photo-empty strong { font-size: 15px; color: #f7ebd7; }
+    #photo-empty-note { font-size: 11.5px; color: #cdbca5; }
+    #photo-blurb { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: #e2d7c5; }
 
     #touch-controls {
       position: fixed;
@@ -818,10 +961,10 @@
   </div>
 
   <div id="hud">
-    <div id="hud-top-left">
+    <div id="hud-top-left" title="Click for landmark info & real photo">
       <img src="/assets/ju-logo.png" class="hud-crest" alt="JU Logo" />
       <div>
-        <div id="hud-place">Aurobindo Bhavan</div>
+        <div id="hud-place">FETSU Union Room</div>
         <div id="hud-coords">x: 0.0m, z: 0.0m</div>
       </div>
     </div>
@@ -831,6 +974,7 @@
       <input id="tod-slider" type="range" min="5.5" max="22" step="0.05" value="16" />
       <span id="tod-label">4:00 PM</span>
       <button id="weather-btn" type="button" title="Toggle Kalbaishakhi Monsoon [V]">Sunny</button>
+      <button id="passport-btn" type="button" title="JU Campus Passport Checklist">Passport 0/7</button>
       <button id="avatar-btn" type="button" title="Customize Student [C]">Avatar</button>
       <button id="audio-btn" type="button">Sound: On</button>
     </div>
@@ -894,7 +1038,7 @@
         <button id="title-explore-btn" class="btn-primary" type="button">Explore Campus</button>
         <button id="title-customize-btn" class="btn-secondary" type="button">Customize Student</button>
       </div>
-      <div class="title-foot">Spawn at Aurobindo Bhavan · Desktop &amp; Mobile · Unofficial Campus Project</div>
+      <div class="title-foot">Spawn at FETSU Union Room &amp; Aurobindo Wing · Desktop &amp; Mobile · Unofficial Campus Project</div>
     </div>
   </div>
 
@@ -910,12 +1054,62 @@
     </div>
   </div>
 
+  <div id="passport-panel" role="dialog" aria-label="JU Campus Passport">
+    <div class="passport-head">
+      <h3>JU Campus Passport</h3>
+      <button id="passport-close-btn" type="button">Done [Esc]</button>
+    </div>
+    <div id="passport-summary">0 of 7 campus stamps collected</div>
+    <div id="passport-list"></div>
+  </div>
+
+  <div id="minigame-modal" role="dialog" aria-label="JU Campus Mini-Game">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="minigame-title">FETSU Union Mini-Game</h3>
+        <div class="fullmap-actions">
+          <button id="minigame-restart-btn" class="map-zoom-btn" type="button">Play Again</button>
+          <button id="minigame-close-btn" class="map-zoom-btn" type="button">Exit [Esc]</button>
+        </div>
+      </div>
+      <div id="minigame-score">Score: 0 – 0</div>
+      <canvas id="minigame-canvas" width="560" height="380"></canvas>
+      <div id="minigame-hint">Esc to return to campus</div>
+    </div>
+  </div>
+
+  <div id="photo-modal" role="dialog" aria-label="Landmark Info & Photo">
+    <div class="modal-card photo-card">
+      <div class="modal-head">
+        <div>
+          <div id="photo-bn">অরবিন্দ ভবন</div>
+          <h3 id="photo-title">Aurobindo Bhavan</h3>
+        </div>
+        <button id="photo-close-btn" class="map-zoom-btn" type="button">Close [Esc]</button>
+      </div>
+      <div id="photo-sub">Central Administrative Building</div>
+      <img id="photo-img" alt="Landmark photograph" />
+      <div id="photo-empty">
+        <img src="/assets/ju-logo.png" class="hud-crest" alt="JU Logo" style="width:46px;height:46px;" />
+        <strong>Campus Heritage Postcard</strong>
+        <div id="photo-empty-note">Ready for real photo</div>
+      </div>
+      <p id="photo-blurb"></p>
+    </div>
+  </div>
+
   <div id="fullmap-modal" role="dialog" aria-label="Full Jadavpur Campus Map">
     <div class="fullmap-card">
       <div class="fullmap-bar">
         <h3>Jadavpur University — Main Campus Map</h3>
-        <button id="fullmap-close-btn" type="button">Close [M / Esc]</button>
+        <div class="fullmap-actions">
+          <button id="fullmap-zoom-out" class="map-zoom-btn" type="button" title="Zoom Out [-]">−</button>
+          <button id="fullmap-zoom-reset" class="map-zoom-btn" type="button" title="Reset Zoom [0]">100%</button>
+          <button id="fullmap-zoom-in" class="map-zoom-btn" type="button" title="Zoom In [+]">+</button>
+          <button id="fullmap-close-btn" type="button">Close [M / Esc]</button>
+        </div>
       </div>
+      <p class="fullmap-sub">Scroll wheel / pinch to zoom · Drag to pan · Click any landmark pin to Fast Travel</p>
       <canvas id="fullmap-canvas" width="760" height="1020"></canvas>
     </div>
   </div>

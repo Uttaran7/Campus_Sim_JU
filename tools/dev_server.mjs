@@ -16,6 +16,10 @@ const MIME = {
   '.bin': 'application/octet-stream',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.m4a': 'audio/mp4',
   '.woff2': 'font/woff2',
 };
 

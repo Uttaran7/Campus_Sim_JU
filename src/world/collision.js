@@ -35,12 +35,13 @@ function segmentIntersectT(ax, az, bx, bz, cx, cz, dx, dz) {
   return Infinity;
 }
 
-export function createCollisionIndex(buildings, campusBoundary = []) {
+export function createCollisionIndex(buildings, campusBoundary = [], extraWallPolys = []) {
   const CELL = 25;
   const grid = new Map();
   const entries = [];
 
-  for (const b of buildings) {
+  const allEntries = [...(buildings || []), ...(extraWallPolys || [])];
+  for (const b of allEntries) {
     if (!b.outer || b.outer.length < 3) continue;
     let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
     for (const [x, z] of b.outer) {

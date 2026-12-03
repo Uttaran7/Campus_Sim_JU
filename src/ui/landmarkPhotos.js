@@ -5,7 +5,7 @@ const LANDMARK_CARDS = {
     bengali: 'অরবিন্দ ভবন',
     subtitle: 'Central Administrative Building · Heritage Wing',
     blurb: 'Historic three-storey brick-and-cream administrative headquarters facing Gate 1 with twin corner turrets and arched verandahs.',
-    photoUrl: null,
+    photoUrl: '/assets/photos/aurobindo_bhavan.jpg',
   },
   'FETSU Union Room': {
     id: 'fetsu_union_room',
@@ -13,7 +13,7 @@ const LANDMARK_CARDS = {
     bengali: 'ফেটসু ইউনিয়ন রুম',
     subtitle: 'Faculty of Engineering & Technology Students’ Union',
     blurb: 'Lively student union hall beside Aurobindo Bhavan featuring Table Tennis, Carrom matches, notices, and adda.',
-    photoUrl: null,
+    photoUrl: '/assets/photos/fetsu_union_room.jpg',
   },
   'OAT (Open Air Theatre)': {
     id: 'oat',
@@ -21,7 +21,7 @@ const LANDMARK_CARDS = {
     bengali: 'মুক্তমঞ্চ · যাদবপুর',
     subtitle: 'Cultural Heart of Jadavpur University',
     blurb: 'Semicircular stepped amphitheatre hosting Sanskriti, acoustic band evenings, street plays, and late-evening jams.',
-    photoUrl: null,
+    photoUrl: '/assets/photos/oat.jpg',
   },
   'Green Zone': {
     id: 'green_zone',
@@ -29,7 +29,7 @@ const LANDMARK_CARDS = {
     bengali: 'গ্রিন জোন',
     subtitle: 'Neem Grove · Adda, Tea & Campus Politics',
     blurb: 'Shaded student congregation lawn famous for Cha-er Dokan cups, guitar strumming, debates, and wall murals.',
-    photoUrl: null,
+    photoUrl: '/assets/photos/green_zone.jpg',
   },
   'Main Playground': {
     id: 'main_playground',
@@ -37,7 +37,7 @@ const LANDMARK_CARDS = {
     bengali: 'মূল ক্রীড়াঙ্গন',
     subtitle: '5v5 Pickup Football & Concrete Hangout Benches',
     blurb: 'Central JU sports ground ringed by floodlights, concrete benches, and non-stop late-afternoon football.',
-    photoUrl: null,
+    photoUrl: '/assets/photos/main_playground.jpg',
   },
   'Milan Da Canteen': {
     id: 'milan_da',
@@ -45,7 +45,7 @@ const LANDMARK_CARDS = {
     bengali: 'মিলন দার ক্যান্টিন',
     subtitle: 'Amenity Centre Canteen · Hot Lebu Cha & Singara',
     blurb: 'Beloved campus canteen beside Gandhi Bhavan serving piping hot Matir Bhar Cha, singaras, and quick adda plates.',
-    photoUrl: null,
+    photoUrl: '/assets/photos/milan_da.jpg',
   },
   'Jheel Par': {
     id: 'jheel_par',
@@ -53,7 +53,7 @@ const LANDMARK_CARDS = {
     bengali: 'ঝিল পাড়',
     subtitle: 'Campus Lakefront Pergola & Benches',
     blurb: 'Breezy timber pergola overlooking lily pads and stone ghat steps on the campus pond.',
-    photoUrl: null,
+    photoUrl: '/assets/photos/jheel_par.jpg',
   },
   'Central Library': {
     id: 'central_library',
@@ -61,7 +61,7 @@ const LANDMARK_CARDS = {
     bengali: 'কেন্দ্রীয় গ্রন্থাগার',
     subtitle: 'Main Reading Hall & Digital Repository',
     blurb: 'Brise-soleil concrete study sanctuary opposite Green Zone, calm inside even during peak campus rush.',
-    photoUrl: null,
+    photoUrl: '/assets/photos/central_library.jpg',
   },
   'TEQIP Building': {
     id: 'teqip',
@@ -69,7 +69,7 @@ const LANDMARK_CARDS = {
     bengali: 'টেকিপ ভবন',
     subtitle: 'Engineering & Research Annex',
     blurb: 'Modern multi-storey academic and research block overlooking Gandhi Bhavan plaza.',
-    photoUrl: null,
+    photoUrl: '/assets/photos/teqip.jpg',
   },
   'Gandhi Bhavan': {
     id: 'gandhi_bhavan',
@@ -77,7 +77,7 @@ const LANDMARK_CARDS = {
     bengali: 'গান্ধী ভবন',
     subtitle: 'Culture, Seminars & Student Gatherings',
     blurb: 'Colonnaded auditorium and seminar hall steps away from AC Canteen and TEQIP.',
-    photoUrl: null,
+    photoUrl: '/assets/photos/gandhi_bhavan.jpg',
   },
   'Subarna Jayanti Bhavan': {
     id: 'subarna_jayanti',
@@ -85,7 +85,7 @@ const LANDMARK_CARDS = {
     bengali: 'সুবর্ণ জয়ন্তী ভবন',
     subtitle: 'Golden Jubilee Academic Complex',
     blurb: 'Five-storey red-terracotta-accented academic wing along the northern campus stretch.',
-    photoUrl: null,
+    photoUrl: '/assets/photos/subarna_jayanti.jpg',
   },
   'Blue Earth Workshop': {
     id: 'blue_earth_workshop',
@@ -93,7 +93,7 @@ const LANDMARK_CARDS = {
     bengali: 'ব্লু আর্থ ওয়ার্কশপ',
     subtitle: 'Student Architecture & Maker Courtyard',
     blurb: 'Sawtooth skylight studio complex with cobalt industrial trusses near Main Playground.',
-    photoUrl: null,
+    photoUrl: '/assets/photos/blue_earth_workshop.jpg',
   },
 };
 
@@ -109,7 +109,7 @@ export function lookupLandmarkCard(placeName) {
     bengali: 'যাদবপুর বিশ্ববিদ্যালয়',
     subtitle: 'Jadavpur University Main Campus',
     blurb: 'Walk around iconic landmarks, stop by stalls for hot Cha, or open the Campus Map [M] to fast travel.',
-    photoUrl: null,
+    photoUrl: '/assets/photos/ju_campus.jpg',
   };
 }
 
@@ -134,10 +134,19 @@ export function createLandmarkPhotoModal() {
     if (blurbEl) blurbEl.textContent = card.blurb;
 
     if (card.photoUrl && imgEl && emptyEl) {
+      imgEl.alt = card.name;
+      imgEl.onerror = () => {
+        imgEl.style.display = 'none';
+        emptyEl.style.display = 'flex';
+        if (emptyNoteEl) {
+          emptyNoteEl.textContent = `Ready for real photo (/assets/photos/${card.id}.jpg)`;
+        }
+      };
       imgEl.src = card.photoUrl;
       imgEl.style.display = 'block';
       emptyEl.style.display = 'none';
     } else if (imgEl && emptyEl) {
+      imgEl.onerror = null;
       imgEl.removeAttribute('src');
       imgEl.style.display = 'none';
       emptyEl.style.display = 'flex';

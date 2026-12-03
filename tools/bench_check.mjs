@@ -544,7 +544,24 @@ async function main() {
     `);
 
     await evalJs(cdp, `window.__JU_DEBUG__.openPhoto('Aurobindo Bhavan');`);
-    const photoState = await evalJs(cdp, `window.__JU_DEBUG__.getState().photoOpen`);
+    const photoState = await evalJs(cdp, `
+      new Promise((resolve) => {
+        const img = document.getElementById('photo-img');
+        const finish = () => resolve({
+          open: window.__JU_DEBUG__.getState().photoOpen,
+          naturalWidth: img ? img.naturalWidth : 0,
+          naturalHeight: img ? img.naturalHeight : 0,
+          src: img ? img.getAttribute('src') : null,
+        });
+        if (!img || (img.complete && img.naturalWidth > 0)) {
+          finish();
+        } else {
+          img.addEventListener('load', finish, { once: true });
+          img.addEventListener('error', finish, { once: true });
+          setTimeout(finish, 2000);
+        }
+      })
+    `);
     await snap('m8_photo_postcard.png');
     await evalJs(cdp, `window.__JU_DEBUG__.closePhoto();`);
     const passportRes = await evalJs(cdp, `window.__JU_DEBUG__.getPassport()`);
